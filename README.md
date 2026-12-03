@@ -145,7 +145,7 @@ Medido em 11/2026. Detalhes em [Wiki > Qualidade e Testes](https://github.com/cu
 ## CI/CD
 
 - **CI** (`.github/workflows/ci.yml`), em todo push e pull request: lint, testes com cobertura (API, Web e contrato), E2E com blockchain local, build das imagens Docker, SonarCloud com Quality Gate e `npm audit`. A `main` é protegida e só aceita merge com os 10 checks aprovados.
-- **CD** (`.github/workflows/cd.yml`), após o CI na `main`: publica as imagens no GitHub Container Registry e atualiza o servidor de produção por SSH, com verificação de saúde no final e rollback pela tag do commit anterior.
+- **CD** (`.github/workflows/cd.yml`), após o CI na `main`: publica as imagens no GitHub Container Registry e atualiza o servidor de produção automaticamente (o próprio pipeline acessa a VPS com uma chave guardada em secrets; não há deploy manual), com verificação de saúde no final e rollback pela tag do commit anterior.
 
 Produção: <https://docchain.tech>, numa VPS Hostinger (Ubuntu 24.04) com Docker Compose e Caddy (HTTPS do Let's Encrypt).
 

@@ -7,10 +7,12 @@
 # Identificação
 
 - **Título do Projeto:** DocChain — Plataforma de Registro Documental com Prova de Integridade em Blockchain
-- **Linha de Projeto (Direction):** Web / Plataforma
+- **Linha de Projeto (Direction):** Web Apps
 - **Autor:** *Rafael Pavesi dos Passos*
 - **Data da Proposta:** 12/04/2026
 - **Versão:** 1.3 (alinhamento da RFC ao sistema entregue — ver Histórico de Versões abaixo)
+- **Aplicação em produção:** <https://docchain.tech>
+- **Repositório:** <https://github.com/cursebearer/Projeto-Portifolio> · **Wiki:** <https://github.com/cursebearer/Projeto-Portifolio/wiki>
 
 **Histórico de Versões**
 
@@ -19,7 +21,7 @@
 | 1.0 | 12/04/2026 | Proposta inicial |
 | 1.1 | 05/2026 | Posicionamento como produto SaaS em testnet; entidades `AuditLog` e `VerificationAttempt` |
 | 1.2 | 05/2026 | Revisão pós-feedback do orientador: auth via cookie httpOnly, RFs de exclusão e validação de hash, diagrama de Estrutura de Navegação (versão aprovada) |
-| 1.3 | 11/2026 | Alinhamento ao sistema entregue: compartilhamento por e-mail com comprovante PDF e versionamento de documentos (escopo incorporado a partir do feedback da validação extensionista), chaves de API para integração, sessão deslizante, endpoints LGPD implementados, requisitos de qualidade e DevOps do PAC VIII (CI/CD, SonarCloud, monitoramento, hospedagem pública), stack e marcos atualizados |
+| 1.3 | 11/2026 (revisada em 12/2026) | Alinhamento ao sistema entregue: compartilhamento por e-mail com comprovante PDF e versionamento de documentos (escopo incorporado a partir do feedback da validação extensionista), chaves de API para integração, sessão deslizante, endpoints LGPD implementados, requisitos de qualidade e DevOps do PAC VIII (CI/CD, SonarCloud, monitoramento, hospedagem pública), stack e marcos atualizados |
 
 ---
 
@@ -177,7 +179,7 @@ Desenvolver uma plataforma web funcional que permita o registro, armazenamento s
 
 1. **Implementar um Smart Contract** em Solidity para registro imutável de hashes de documentos na rede Sepolia (testnet Ethereum), garantindo rastreabilidade e auditabilidade on-chain. A permanência na Sepolia é uma **opção estratégica do produto** — mantém o uso gratuito, alinhado com a natureza open-source da plataforma. Migração para mainnet (Ethereum, Polygon ou Arbitrum) fica disponível como evolução opcional caso usos específicos exijam permanência comercial dos registros, mas não é o objetivo desta versão
 2. **Construir uma API REST** com NestJS que orquestre o fluxo completo: upload, hash SHA-256, criptografia AES-256-GCM, armazenamento seguro e registro em blockchain
-3. **Desenvolver uma interface web** com Next.js 14 que abstraia a complexidade técnica, oferecendo upload intuitivo, dashboard documental e verificação de integridade com feedback visual
+3. **Desenvolver uma interface web** com Next.js que abstraia a complexidade técnica, oferecendo upload intuitivo, dashboard documental e verificação de integridade com feedback visual
 4. **Implementar verificação pública** que permita terceiros (sem autenticação) validarem a autenticidade de um documento comparando seu hash com o registro on-chain
 5. **Documentar a arquitetura e decisões técnicas** de forma clara e completa, atendendo aos requisitos acadêmicos e servindo como peca de portfolio profissional
 
@@ -194,6 +196,7 @@ Desenvolver uma plataforma web funcional que permita o registro, armazenamento s
 | **API documentada** | Todos os endpoints documentados via Swagger (OpenAPI) | Acesso a /api/docs com documentação completa |
 | **Criptografia correta** | Arquivo descriptografado idêntico ao original (zero perda de dados) | Comparação byte-a-byte entre original e descriptografado |
 | **Uptime do protótipo** | Ambiente Docker funcional com um único comando (`docker compose up`) | Teste de inicialização dos serviços sem erros |
+| **Disponibilidade em produção** *(v1.3)* | Aplicação pública com HTTPS em <https://docchain.tech>, atualizada a cada merge na `main` | Verificação de saúde do CD (`/api/health`) e alerta "API fora do ar" no Grafana |
 
 ---
 
@@ -285,7 +288,7 @@ O sistema possui três atores principais e os seguintes casos de uso:
 
 > **Nota (v1.3):** UC12 e UC13/UC14 foram incorporados ao escopo a partir do feedback da validação extensionista (NP1 do PAC VIII), com aprovação do orientador. UC15 materializa os direitos do titular previstos na seção 6.4. UC16/UC17 (chaves de API) foram implementados **além do escopo planejado** (vide seção 2.6), em 11/2026, para permitir integração com sistemas do usuário. O diagrama UML abaixo é o da versão 1.2 e representa os casos UC01–UC11.
 
-![Diagrama de Casos de Uso (UML) — atores, boundary DocChain e 10 casos de uso](<artefatos_visuais/1 - Diagrama de Casos de Uso (UML).png>)
+![Diagrama de Casos de Uso (UML) — atores, boundary DocChain e casos de uso da versão 1.2](<artefatos_visuais/1 - Diagrama de Casos de Uso (UML).png>)
 
 ---
 
@@ -319,7 +322,7 @@ O sistema possui três atores principais e os seguintes casos de uso:
 
 - **RF16** — O sistema deve permitir que o Usuário Autenticado verifique a integridade de um documento, reenviando-o para comparação de hash.
 - **RF17** — O sistema deve permitir que o Visitante (sem autenticação) verifique publicamente a autenticidade de um documento via `GET /verify/public/:hash`, informando o hash SHA-256 diretamente (ou, na interface web, enviando o arquivo — cujo hash é calculado no navegador antes da consulta).
-- **RF18** — O sistema deve retornar resultado claro (Autêntico / Falha) com dados blockchain (data, bloco, endereço que registrou).
+- **RF18** — O sistema deve retornar resultado claro (Autêntico / Falha) com dados blockchain (data do registro e endereço que registrou).
 - **RF19** — O sistema deve validar o formato do hash recebido em qualquer endpoint de verificação (público e privado) **antes** de consultar a blockchain: exigir exatamente 64 caracteres hexadecimais, com prefixo `0x` opcional (regex `^(0x)?[a-fA-F0-9]{64}$`); em caso de formato inválido, responder `400 Bad Request` com mensagem explicativa e **não** efetuar a chamada on-chain (defesa contra abuso de RPC e custo desnecessário).
 
 **Módulo de Download:**
@@ -427,16 +430,16 @@ O sistema possui três atores principais e os seguintes casos de uso:
 - **RN01** — Cada hash SHA-256 só pode ser registrado uma única vez no Smart Contract. Tentativas de registro duplicado retornam erro `DocumentAlreadyRegistered`.
 - **RN02** — O hash registrado on-chain corresponde ao arquivo **original** (antes da criptografia), de modo que a verificação possa ser feita sem descriptografar.
 - **RN03** — Documentos pertencem exclusivamente ao usuário que os registrou. O compartilhamento (v1.3) não transfere a propriedade nem dá acesso à plataforma: o destinatário recebe por e-mail uma cópia do arquivo e o comprovante, e verifica a autenticidade pela verificação pública.
-- **RN10** *(v1.3)* — Apenas documentos com status `CONFIRMED` podem ser compartilhados.
-- **RN11** *(v1.3)* — Uma nova versão só pode ser registrada a partir de um documento do próprio usuário e não excluído. Como o hash é único (RN01), a nova versão precisa ter conteúdo diferente de qualquer documento já registrado; ao reenviar um arquivo idêntico a um documento próprio, o sistema orienta o usuário a registrar uma nova versão.
-- **RN12** *(v1.3, além do escopo)* — Uma chave de API só envia e consulta documentos do próprio dono; excluir, baixar, compartilhar, versionar e gerenciar a conta exigem login na plataforma.
-- **RN13** *(v1.3, além do escopo)* — Cada usuário pode ter no máximo **5 chaves de API ativas**. A chave não expira automaticamente; vale até ser revogada, e a revogação tem efeito imediato.
 - **RN04** — A verificação pública (`GET /verify/public/:hash`) não expõe metadados sensíveis (nome do arquivo, dono, etc.) — apenas confirma se o hash existe na blockchain e seus dados públicos (data, endereço que registrou).
 - **RN05** — Apenas usuários autenticados podem fazer upload e gerenciar documentos.
 - **RN06** — O download do arquivo descriptografado é permitido apenas ao usuário proprietário.
 - **RN07** — Documentos com status `FAILED` podem ser reenviados (tentativa de re-registro), desde que o hash não tenha sido confirmado on-chain em transação anterior.
 - **RN08** — O tamanho máximo permitido por arquivo é de 50 MB.
 - **RN09** — Apenas hashes SHA-256 válidos (64 caracteres hexadecimais) são aceitos no endpoint de verificação pública.
+- **RN10** *(v1.3)* — Apenas documentos com status `CONFIRMED` podem ser compartilhados.
+- **RN11** *(v1.3)* — Uma nova versão só pode ser registrada a partir de um documento do próprio usuário e não excluído. Como o hash é único (RN01), a nova versão precisa ter conteúdo diferente de qualquer documento já registrado; ao reenviar um arquivo idêntico a um documento próprio, o sistema orienta o usuário a registrar uma nova versão.
+- **RN12** *(v1.3, além do escopo)* — Uma chave de API só envia e consulta documentos do próprio dono; excluir, baixar, compartilhar, versionar e gerenciar a conta exigem login na plataforma.
+- **RN13** *(v1.3, além do escopo)* — Cada usuário pode ter no máximo **5 chaves de API ativas**. A chave não expira automaticamente; vale até ser revogada, e a revogação tem efeito imediato.
 
 ---
 
@@ -447,7 +450,7 @@ Para manter o escopo factível e coerente com a proposta de **produto SaaS open-
 - Assinatura digital com certificado ICP-Brasil — DocChain trabalha apenas com hash + blockchain, sem integração com cartórios ou certificadoras
 - Multiusuário / edição colaborativa — cada usuário gerencia apenas seus próprios documentos (o compartilhamento da v1.3 envia uma cópia por e-mail, sem conceder acesso à conta)
 - Multiempresa / Multi-tenant — sem isolamento de organizações
-- Integração com sistemas externos (SAP, TOTVS, ERPs em geral)
+- Conectores prontos para sistemas externos (SAP, TOTVS, ERPs em geral) — a v1.3 oferece apenas a API genérica com chaves de acesso (seção 2.6, "Entregue além do escopo planejado"), sobre a qual o próprio usuário constrói a integração
 - Storage remoto IPFS — fica como evolução futura (a interface já prepara o caminho)
 - Migração para Mainnet — **por opção estratégica**, o DocChain opera apenas em testnet Sepolia, mantendo uso gratuito e a natureza open-source; mainnet fica como evolução opcional
 - Aplicativo mobile nativo — somente interface web responsiva
@@ -506,15 +509,14 @@ A verificação pública permite a um terceiro validar a autenticidade de um doc
 
 1. Visitante acessa `/verify` (rota pública, sem autenticação)
 2. Escolhe um dos modos:
-   - **Modo A:** Faz upload de arquivo → frontend calcula hash SHA-256 localmente (no navegador) ou envia ao backend
+   - **Modo A:** Seleciona um arquivo → o frontend calcula o hash SHA-256 no próprio navegador (Web Crypto API); o arquivo não é enviado ao servidor
    - **Modo B:** Cola um hash SHA-256 (64 caracteres hex)
+   - *(v1.3)* Ou acessa diretamente `/verify/<hash>` (link do QR code do comprovante PDF), que dispara a consulta automaticamente
 3. Clica em "Verificar"
 4. Frontend chama GET /verify/public/{hash}
-5. Backend consulta apenas o Smart Contract (`verifyDocument(hash)`) — sem acessar o banco
-6. Retorna:
-   - Se registrado: `{ exists: true, registeredAt, registeredBy, blockNumber }`
-   - Se não registrado: `{ exists: false }`
-7. Frontend exibe resultado público (sem expor metadados privados como nome do dono)
+5. Backend consulta o Smart Contract (`verifyDocument(hash)`) para a resposta — os dados do documento no banco não são lidos; apenas a tentativa é registrada em `VerificationAttempt` (anti-abuso e analytics)
+6. Retorna `{ exists, documentHash, storageRef, registeredBy, timestamp }` — com `exists: false` quando o hash não está registrado
+7. Frontend exibe o resultado público (data do registro, endereço que registrou e hash), sem expor metadados privados como nome do arquivo ou do dono
 
 ![Fluxograma — fluxo de verificação pública](<artefatos_visuais/4. Fluxograma — Verificação Pública.png>)
 
@@ -528,11 +530,11 @@ A verificação pública permite a um terceiro validar a autenticidade de um doc
 | **E02** | Hash duplicado | Usuário tenta registrar arquivo cujo hash já existe no contrato | Contrato retorna `DocumentAlreadyRegistered`; backend responde 409 Conflict; frontend exibe mensagem clara |
 | **E03** | Arquivo acima de 50 MB | Upload excede o limite | Backend responde 413 Payload Too Large antes de processar; frontend valida tamanho antes do envio |
 | **E04** | Token JWT expirado | Sessão maior que 15 min — cookie `access_token` ainda enviado pelo navegador, mas JWT interno já expirou | Sessão deslizante renova o token enquanto há atividade; após 15 min sem uso, o cookie expira junto com o JWT (`Max-Age` alinhado) e o backend responde `401 Unauthorized`; o interceptor do axios redireciona para `/login?expirada=1`, exibindo aviso de sessão expirada |
-| **E08** *(v1.3)* | Limite de compartilhamentos excedido | Mais de 5 compartilhamentos na última hora | Backend responde `429 Too Many Requests` com mensagem; frontend exibe toast |
-| **E09** *(v1.3)* | Compartilhamento de documento não confirmado | Documento em `PROCESSING` ou `FAILED` | Backend responde `400 Bad Request`; o botão de compartilhar fica desabilitado para documentos não confirmados |
 | **E05** | Tentativa de acessar documento de outro usuário | userId não confere | Backend responde 404 (intencionalmente vago, para não expor existência); frontend exibe "Documento não encontrado" |
 | **E06** | Falha na descriptografia | Chave alterada ou arquivo corrompido | Backend responde 500 com mensagem genérica; logs internos detalham o erro real |
 | **E07** | Hash inválido na verificação pública | Formato incorreto (não tem 64 hex chars) | Backend responde 400 Bad Request com mensagem explicativa |
+| **E08** *(v1.3)* | Limite de compartilhamentos excedido | Mais de 5 compartilhamentos na última hora | Backend responde `429 Too Many Requests` com mensagem; frontend exibe toast |
+| **E09** *(v1.3)* | Compartilhamento de documento não confirmado | Documento em `PROCESSING` ou `FAILED` | Backend responde `400 Bad Request`; o botão de compartilhar fica desabilitado para documentos não confirmados |
 
 ![Diagrama de Atividade — tratamento de erros E01 (falha blockchain) e E02 (hash duplicado)](<artefatos_visuais/5. Diagrama de Atividade — Erros E01 e E02.png>)
 
@@ -549,14 +551,19 @@ Esta seção apresenta a visualização do produto antes da implementação, val
 O DocChain possui as seguintes rotas:
 
 **Rotas Públicas (sem autenticação):**
+- `/` — Página inicial (apresentação do produto) *(v1.3)*
 - `/login` — Tela de login
 - `/register` — Tela de cadastro
 - `/verify` — Verificação pública
+- `/verify/[hash]` — Verificação pública direta por link ou QR code *(v1.3)*
+- `/termos` e `/privacidade` — Termos de Uso e Política de Privacidade *(v1.3)*
 
 **Rotas Protegidas (dashboard):**
 - `/dashboard` — Lista de documentos do usuário
 - `/upload` — Upload de novo documento
-- `/documents/[id]` — Detalhe + verificação + download de um documento
+- `/documents/[id]` — Detalhe + verificação + download + compartilhamento + versões de um documento
+- `/conta` — Minha conta: dados pessoais, exportação e exclusão (LGPD) *(v1.3)*
+- `/integracao` — Chaves de API e documentação de integração *(v1.3)*
 
 **Estrutura de Navegação:**
 
@@ -565,7 +572,9 @@ O DocChain organiza suas rotas em duas regiões claramente separadas — públic
 - **Entrada:** todo acesso começa em `/login` ou em `/verify` (rota pública independente, acessível mesmo a partir de links externos sem sessão).
 - **Bloco público:** `/login`, `/register` e `/verify` — navegação livre, sem cookie.
 - **Bloco protegido:** `/dashboard`, `/upload` e `/documents/[id]` — requerem cookie válido; a hierarquia hub-and-spoke (`/dashboard` como hub) está representada no diagrama.
-- **Guarda:** o Next.js Middleware (`middleware.ts`) intercepta toda navegação em rota protegida; se o cookie `access_token` está ausente, redireciona para `/login` antes do render. A validação criptográfica do JWT permanece no backend — o middleware apenas checa presença.
+- **Guarda:** o Next.js Middleware intercepta toda navegação em rota protegida; se o cookie `access_token` está ausente, redireciona para `/login` antes do render. A validação criptográfica do JWT permanece no backend — o middleware apenas checa presença. *(v1.3: no Next.js 16 o arquivo passou a se chamar `proxy.ts`; o comportamento é o mesmo.)*
+
+> Os diagramas de navegação abaixo são os da versão 1.2 e não incluem as rotas marcadas como *(v1.3)*.
 
 ![Estrutura de Navegação — sitemap com rotas públicas, protegidas e guarda de cookie](<artefatos_visuais/12. Estrutura de Navegação.png>)
 
@@ -576,6 +585,8 @@ O DocChain organiza suas rotas em duas regiões claramente separadas — públic
 ## 4.2 Wireframes e Mockups das Telas
 
 A seguir, descrição das principais telas. Cada uma deve ser produzida no **Figma** (recomendado) com layout responsivo (desktop 1440 px e mobile 375 px).
+
+> **Nota (v1.3):** os mockups são os da versão 1.2 aprovada. O sistema entregue segue a mesma estrutura e acrescenta a página inicial, as telas Minha conta e Integração, e, no detalhe do documento, o compartilhamento e o histórico de versões. As telas reais podem ser vistas em produção (<https://docchain.tech>).
 
 **Tela 1: /login**
 - **Funcionalidade:** Autenticar usuário existente
@@ -596,7 +607,7 @@ A seguir, descrição das principais telas. Cada uma deve ser produzida no **Fig
 - **Funcionalidade:** Visão geral dos documentos do usuário
 - **Componentes:**
   - Sidebar (desktop) ou Navbar (mobile) com itens: Dashboard, Upload, Sair
-  - 3 cards de estatísticas: Total / Confirmados / Pendentes
+  - Cards de estatísticas: Total / Confirmados / Pendentes (na v1.3, quatro cards: Total, Confirmados on-chain, Em andamento e Com falha — RF12)
   - Tabela paginada com colunas: Nome, Hash truncado, Status (badge colorido), Data, Ações
   - Botao "Novo Upload" em destaque
   - **Empty state:** ilustração + botão "Fazer primeiro upload"
@@ -782,7 +793,7 @@ Estrutura interna do backend NestJS, organizado em módulos:
 
 ## 5.2 Modelo de Dados
 
-O DocChain utiliza **PostgreSQL** com **cinco entidades** (gerenciadas via Prisma ORM, schema em `docchain-api/prisma/schema.prisma` e migrations versionadas em `docchain-api/prisma/migrations/`): três entidades de domínio (`User`, `Document`, `DocumentShare`) e duas entidades operacionais para compliance e analytics (`AuditLog`, `VerificationAttempt`).
+O DocChain utiliza **PostgreSQL** com **seis entidades** (gerenciadas via Prisma ORM, schema em `docchain-api/prisma/schema.prisma` e migrations versionadas em `docchain-api/prisma/migrations/`): quatro entidades de domínio (`User`, `Document`, `DocumentShare`, `ApiKey`) e duas entidades operacionais para compliance e analytics (`AuditLog`, `VerificationAttempt`).
 
 **Entidade User:**
 
@@ -894,7 +905,7 @@ Log de toda tentativa de verificação (pública via `/verify` ou privada via da
 - Um **Document** pode ter **muitos DocumentShares**; um **User** realiza **muitos DocumentShares** (1:N) *(v1.3)*
 - Um **User** possui **muitas ApiKeys** (1:N, cascade DELETE na exclusão da conta) *(v1.3)*
 
-> O DER abaixo é o da versão 1.2 (quatro tabelas). A entidade `DocumentShare` e o auto-relacionamento de versões foram adicionados pela migration `20260914042404_add_versioning_and_sharing`.
+> O DER abaixo é o da versão 1.2 (quatro tabelas). A entidade `DocumentShare` e o auto-relacionamento de versões foram adicionados pela migration `20260914042404_add_versioning_and_sharing`, e a entidade `ApiKey` pela migration `20261111175738_add_api_keys`.
 
 ![Diagrama Entidade-Relacionamento — modelo de dados do DocChain (4 tabelas)](<artefatos_visuais/11. DER (Diagrama Entidade-Relacionamento).png>)
 
@@ -922,7 +933,7 @@ Log de toda tentativa de verificação (pública via `/verify` ou privada via da
 
 **Frontend (docchain-web):**
 
-- **App Router (Next.js 16)** — Rotas públicas (`/`, `/login`, `/register`, `/verify`, `/verify/[hash]`, `/termos`, `/privacidade`) e privadas (`/dashboard`, `/upload`, `/documents/[id]`, `/conta`)
+- **App Router (Next.js 16)** — Rotas públicas (`/`, `/login`, `/register`, `/verify`, `/verify/[hash]`, `/termos`, `/privacidade`) e privadas (`/dashboard`, `/upload`, `/documents/[id]`, `/conta`, `/integracao`)
 - **Proxy de Autenticação (`proxy.ts`, antigo middleware do Next.js)** — Protege rotas privadas verificando a presença do cookie `access_token` na requisição (`request.cookies.get('access_token')`); se ausente, redireciona para `/login`. A validação criptográfica do JWT é responsabilidade do backend — o proxy apenas guarda o roteamento.
 - **Zustand Store** — Estado global do usuário logado (id, email, name) hidratado a partir de `GET /auth/me` após o login; **não armazena o JWT**, pois o token vive somente no cookie httpOnly.
 - **API Client (axios)** — Instância única configurada com `withCredentials: true` para que o navegador envie o cookie `access_token` automaticamente; interceptor de resposta trata `401` redirecionando para `/login`.
@@ -941,7 +952,7 @@ Log de toda tentativa de verificação (pública via `/verify` ou privada via da
 
 | Camada | Tecnologia | Justificativa |
 |---|---|---|
-| Smart Contracts | Solidity 0.8.24 + Hardhat 2.28 | Linguagem padrão de Ethereum; Hardhat oferece ambiente de teste, deploy e console interativo |
+| Smart Contracts | Solidity 0.8.24 + Hardhat 2.29 | Linguagem padrão de Ethereum; Hardhat oferece ambiente de teste, deploy e console interativo |
 | Blockchain | Ethereum Sepolia Testnet | Testnet gratuita, ampla documentação, suporte a Ethers.js e Etherscan |
 | Lib Blockchain | Ethers.js v6 | API moderna, melhor TypeScript, BigInt nativo, bundle menor que web3.js |
 | Backend | NestJS 11 + TypeScript | Arquitetura modular, DI nativa, integração com Passport/JWT/Swagger/Throttler |
@@ -963,7 +974,7 @@ Log de toda tentativa de verificação (pública via `/verify` ou privada via da
 | Infraestrutura | Docker + Docker Compose | Ambiente reproduzível; "docker compose up" sobe tudo |
 | Proxy reverso *(v1.3)* | Caddy 2 | HTTPS automático (Let's Encrypt) e roteamento por caminho no mesmo domínio |
 | Monitoramento *(v1.3)* | prom-client + Prometheus + Grafana | Métricas da API, painel provisionado como código e regras de alerta |
-| CI/CD *(v1.3)* | GitHub Actions + GitHub Container Registry | Pipeline de testes, análise e deploy automatizado por SSH |
+| CI/CD *(v1.3)* | GitHub Actions + GitHub Container Registry | Pipeline de testes e análise em todo push/PR; entrega contínua disparada pelo merge na `main`, que publica as imagens e atualiza a produção sem passos manuais |
 | Qualidade *(v1.3)* | SonarCloud + ESLint + Dependabot + npm audit | Análise estática com Quality Gate, padrão de código e atualização de dependências |
 | Versionamento | Git + GitHub | Versionamento distribuído, pull requests e branch protection |
 
@@ -997,7 +1008,7 @@ Cada item abaixo lista a ameaça, a forma como ela se aplicaria ao DocChain e a 
 | **A06** | Vulnerable & Outdated Components | Dependências com CVEs conhecidos | `npm audit` nos três projetos como check obrigatório do pipeline GitHub Actions; Dependabot habilitado (npm e GitHub Actions); análise estática no SonarCloud com Quality Gate; versões com caret (`^`) e `package-lock.json` versionado |
 | **A07** | Identification & Authentication Failures | Força bruta em `/auth/login`, sessões eternas | Rate limit via `@nestjs/throttler` aplicado globalmente; expiração curta do access token JWT (`JWT_EXPIRES_IN=15m`); senha mínima de 8 caracteres validada pelo `LoginDto`/`RegisterDto` via `class-validator` |
 | **A08** | Software & Data Integrity Failures | Adulteração do arquivo cifrado em disco; transação on-chain falsificada | `authTag` do AES-GCM detecta qualquer adulteração ao descriptografar (lança erro); transação na Sepolia é assinada pela wallet do servidor e verificável publicamente via `txHash` no Etherscan |
-| **A09** | Security Logging & Monitoring Failures | Falta de trilha de auditoria para incidentes | Entidade `AuditLog` registra ações sensíveis (LOGIN, LOGOUT, REGISTER, UPLOAD, DOWNLOAD, DELETE, VERIFY_PUBLIC, VERIFY_PRIVATE, SHARE); `VerificationAttempt` registra consultas; logger nativo do NestJS emitindo para stdout (capturado pelo Docker); *(v1.3)* métricas Prometheus com alertas para API fora do ar, taxa de erro elevada, lentidão e documentos com falha |
+| **A09** | Security Logging & Monitoring Failures | Falta de trilha de auditoria para incidentes | Entidade `AuditLog` registra ações sensíveis (LOGIN, LOGOUT, REGISTER, UPLOAD, DOWNLOAD, DELETE, VERIFY_PUBLIC, VERIFY_PRIVATE, SHARE, API_KEY_CREATE, API_KEY_REVOKE); `VerificationAttempt` registra consultas; logger nativo do NestJS emitindo para stdout (capturado pelo Docker); *(v1.3)* métricas Prometheus com alertas para API fora do ar, taxa de erro elevada, lentidão e documentos com falha |
 | **A10** | Server-Side Request Forgery (SSRF) | Backend buscando recurso externo a partir de input do usuário | DocChain não aceita URLs do usuário em nenhum endpoint — apenas upload binário via Multer (`memoryStorage`); comunicação com Sepolia usa `RPC_URL` configurada via env, nunca input do usuário |
 
 ---
@@ -1030,7 +1041,7 @@ Cada item abaixo lista a ameaça, a forma como ela se aplicaria ao DocChain e a 
 
 **Verificação pública (sem autenticação):**
 
-- Endpoint `GET /verify/public/:hash` aceita um hash SHA-256 (64 hex chars) como parâmetro de rota e responde se o documento existe on-chain. **Não retorna metadados privados** (`fileName`, dono, conteúdo) — apenas `{ hash, registered, registeredAt, registeredBy, network, storageRef }`. O registro é feito em `VerificationAttempt` apenas para analytics e anti-abuso, sem associar a um usuário (`userId = NULL` quando `source = PUBLIC`).
+- Endpoint `GET /verify/public/:hash` aceita um hash SHA-256 (64 hex chars) como parâmetro de rota e responde se o documento existe on-chain. **Não retorna metadados privados** (`fileName`, dono, conteúdo) — apenas `{ exists, documentHash, storageRef, registeredBy, timestamp }`, todos lidos do próprio contrato. O registro é feito em `VerificationAttempt` apenas para analytics e anti-abuso, sem associar a um usuário (`userId = NULL` quando `source = PUBLIC`).
 
 ---
 
@@ -1125,7 +1136,7 @@ O desenvolvimento do DocChain foi organizado em fases sequenciais, cada uma entr
 | **M2 — Backend (API)** | Módulos de autenticação, documentos, criptografia, storage, blockchain e banco; Swagger; testes. Incluiu as extensões de compartilhamento e versionamento (feedback da NP1). | API funcional, Swagger em `/api/docs`, cobertura acima de 75% | 2026-08-09 | **2026-09-17** |
 | **M3 — Frontend (Web)** | Telas públicas e privadas, verificação pública, detalhe com compartilhamento e versões, Minha conta (LGPD), landing page. | Fluxo ponta a ponta funcionando | 2026-09-06 | **2026-10-13** |
 | **M4 — Integração e Documentação** | Docker Compose unificado, seed da conta de demonstração, READMEs, Wiki e revisão da RFC (v1.3). | Repositório pronto para clone-and-run, documentação fechada | 2026-10-04 | **2026-11-03** (RFC 1.3 em 11/2026) |
-| **M5 — Qualidade e DevOps (PAC VIII)** *(novo na v1.3)* | CI com testes, cobertura, E2E, Docker, npm audit e SonarCloud; CD com GHCR e deploy por SSH; monitoramento com Prometheus e Grafana; branch protection. | 10 checks obrigatórios na `main`, Quality Gate aprovado, painel de monitoramento | — | **2026-11-03** |
+| **M5 — Qualidade e DevOps (PAC VIII)** *(novo na v1.3)* | CI com testes, cobertura, E2E, Docker, npm audit e SonarCloud; CD com GHCR e atualização automática do servidor a cada merge; monitoramento com Prometheus e Grafana; branch protection. | 10 checks obrigatórios na `main`, Quality Gate aprovado, painel de monitoramento | — | **2026-11-03** |
 | **M6 — Hospedagem pública** *(novo na v1.3)* | VPS com Docker Compose de produção, Caddy com HTTPS e CD apontando para o servidor. | Aplicação pública e estável em <https://docchain.tech> | — | **2026-11-17** |
 | **Entrega final, prova de autoria e Poster + Demo Day** | Entrega do software em release e evidências do PAC VIII; prova de autoria; apresentação pública. | Release, pôster com QR code, apresentação | 2026-12 | Entrega 30/11/2026; Demo Day 10, 15 ou 16/12/2026 |
 
@@ -1149,7 +1160,7 @@ O desenvolvimento do DocChain foi organizado em fases sequenciais, cada uma entr
 
 1. **Contracts:** testes Hardhat do `DocumentRegistry.sol`.
 2. **API:** lint (bloqueante) e testes Jest com cobertura; abaixo de 75% o job falha.
-3. **Web:** lint e testes Vitest com cobertura.
+3. **Web:** lint e testes Vitest com cobertura; abaixo de 50% o job falha (o dobro da meta de 25% da linha Web Apps).
 4. **E2E:** sobe um nó Hardhat local, implanta o contrato, aplica as migrations em um PostgreSQL real e executa os testes ponta a ponta da API.
 5. **Docker:** build das imagens da API e do Web, smoke test e validação dos arquivos de compose e do Caddyfile.
 6. **SonarCloud:** análise estática com os relatórios de cobertura e Quality Gate.
@@ -1161,14 +1172,14 @@ A branch `main` é protegida: merge apenas via pull request e com os 10 checks a
 
 1. Build e publicação das imagens no GitHub Container Registry, com as tags `latest` e o SHA curto do commit.
 2. Cópia dos arquivos de produção para o servidor e atualização da tag da imagem.
-3. `docker compose pull` e `up -d` via SSH, executados pelo pipeline (sem passos manuais).
+3. `docker compose pull` e `up -d` no servidor, executados pelo próprio pipeline (o GitHub Actions usa uma chave SSH guardada em *secrets* apenas como canal de comunicação com a VPS; não há nenhum acesso ou comando manual no deploy).
 4. Verificação de saúde em `https://<domínio>/api/health`.
 
 **Produção:** a aplicação está publicada em <https://docchain.tech>, numa VPS Hostinger KVM 1 (Ubuntu 24.04, datacenter no Brasil), com o Caddy emitindo o certificado HTTPS do Let's Encrypt. O primeiro deploy foi feito pelo próprio CD em 17/11/2026.
 
 **Rollback:** reaplicar a tag do commit anterior no servidor, ou executar o CD manualmente a partir do commit desejado (`deploy/README.md`).
 
-**Resultados medidos (11/2026):** cobertura da API de 99% em linhas (213 testes), do Web de 66% em linhas (72 testes), contrato com 100%; Quality Gate do SonarCloud aprovado, sem vulnerabilidades.
+**Resultados medidos (12/2026):** API com 99% de cobertura em linhas e 79% em branches (236 testes em 32 suítes, meta 75%); Web com 67% em linhas (82 testes em 20 arquivos, meta 25%); contrato com 100%; Quality Gate do SonarCloud aprovado, sem vulnerabilidades.
 
 ---
 
@@ -1191,8 +1202,8 @@ Lista exclusivamente as fontes efetivamente utilizadas neste documento — norma
 ## 8.3 Documentação Oficial das Tecnologias Utilizadas (todas presentes no `package.json` dos repositórios — vide seção 5.4)
 
 - **NestJS 11.** Framework do backend. <https://docs.nestjs.com/>
-- **Next.js 14 (App Router).** Framework do frontend. <https://nextjs.org/docs>
-- **Prisma 7.** ORM do backend. <https://www.prisma.io/docs>
+- **Next.js 16 (App Router).** Framework do frontend. <https://nextjs.org/docs>
+- **Prisma 6.** ORM do backend. <https://www.prisma.io/docs>
 - **PostgreSQL 16.** Banco relacional. <https://www.postgresql.org/docs/16/>
 - **Solidity 0.8.24.** Linguagem do smart contract. <https://docs.soliditylang.org/en/v0.8.24/>
 - **Hardhat.** Ambiente de desenvolvimento Ethereum. <https://hardhat.org/docs>
@@ -1210,7 +1221,19 @@ Lista exclusivamente as fontes efetivamente utilizadas neste documento — norma
 - **react-dropzone.** Drag-and-drop de arquivos. <https://react-dropzone.js.org/>
 - **sonner.** Toasts/notificações. <https://sonner.emilkowal.ski/>
 - **axios.** Cliente HTTP do frontend. <https://axios-http.com/docs/intro>
-- **Docker / Docker Compose.** Orquestração local. <https://docs.docker.com/compose/>
+- **Docker / Docker Compose.** Orquestração local e de produção. <https://docs.docker.com/compose/>
+- **Nodemailer** *(v1.3)*. Envio dos e-mails de compartilhamento via SMTP. <https://nodemailer.com/>
+- **PDFKit** *(v1.3)*. Geração do comprovante PDF. <https://pdfkit.org/>
+- **prom-client** *(v1.3)*. Exposição das métricas da API no formato Prometheus. <https://github.com/siimon/prom-client>
+- **Jest** e **Vitest** *(v1.3)*. Testes da API e do frontend. <https://jestjs.io/> · <https://vitest.dev/>
+
+**Infraestrutura, qualidade e monitoramento** *(v1.3)*:
+
+- **Caddy 2.** Proxy reverso com HTTPS automático. <https://caddyserver.com/docs/>
+- **Prometheus.** Coleta de métricas e regras de alerta. <https://prometheus.io/docs/>
+- **Grafana.** Painel de monitoramento e alertas. <https://grafana.com/docs/grafana/latest/>
+- **GitHub Actions** e **GitHub Container Registry.** CI/CD e registro das imagens. <https://docs.github.com/actions>
+- **SonarCloud.** Análise estática e Quality Gate. <https://docs.sonarsource.com/sonarqube-cloud/>
 
 ## 8.4 Infraestrutura Blockchain Utilizada (seções 5.1 e 5.2)
 
@@ -1220,7 +1243,10 @@ Lista exclusivamente as fontes efetivamente utilizadas neste documento — norma
 
 ## 8.5 Repositório do Projeto
 
-- **Monorepo do TCC:** <https://github.com/cursebearer/Projeto-Portifolio> — contém os três sub-projetos (`docchain-contracts/`, `docchain-api/`, `docchain-web/`), o diretório `planning/` com os 9 documentos de planejamento e o diretório `RFC docs/` com esta RFC e seus artefatos visuais.
+- **Monorepo do TCC:** <https://github.com/cursebearer/Projeto-Portifolio> — contém os três sub-projetos (`docchain-contracts/`, `docchain-api/`, `docchain-web/`), o diretório `planning/` com os 10 documentos de planejamento e o diretório `RFC docs/` com esta RFC e seus artefatos visuais.
+- **Wiki do projeto:** <https://github.com/cursebearer/Projeto-Portifolio/wiki>
+- **Aplicação em produção:** <https://docchain.tech>
+- **Contrato na Sepolia (verificado):** <https://sepolia.etherscan.io/address/0xEC85EB9bE437EeBA80ac1014dFf127615B20B88e#code>
 
 ## 8.6 Modelo Institucional Adotado
 
@@ -1261,7 +1287,7 @@ Todos os diagramas referenciados ao longo desta RFC estão disponíveis em alta 
 
 ```
 Projeto-Portifolio/
-├── planning/              # 9 arquivos .md de planejamento completo
+├── planning/              # 10 arquivos .md de planejamento completo
 │   ├── README.md
 │   ├── ARCHITECTURE.md
 │   ├── ROADMAP.md
@@ -1270,6 +1296,7 @@ Projeto-Portifolio/
 │   ├── SMART_CONTRACT.md
 │   ├── API_SPEC.md
 │   ├── FRONTEND_SPEC.md
+│   ├── TESTING_STRATEGY.md
 │   └── CLAUDE_CODE_GUIDE.md
 ├── docchain-contracts/    # Hardhat + Solidity
 ├── docchain-api/          # NestJS + Prisma + PostgreSQL
@@ -1368,20 +1395,14 @@ cd docchain-api && npm run db:seed
 
 # 10. Parecer do Comitê de Avaliação
 
-*Seção reservada para preenchimento pelos professores avaliadores.*
+A proposta foi avaliada e **aprovada na versão 1.2** pelo comitê do PAC Extensionista VII:
 
-| Avaliador | Status | Observações |
-|---|---|---|
-| **Avaliador 1** | ☐ Aprovado ☐ Ajustar | |
-| **Avaliador 2** | ☐ Aprovado ☐ Ajustar | |
-| **Avaliador 3** | ☐ Aprovado ☐ Ajustar | |
+| Avaliador | Situação |
+|---|---|
+| Prof. Mauricio Henning | Aprovada |
+| Prof. Claudinei Dias | Aprovada |
 
-**Data da avaliação:** ___ / ___ / ______
-
-**Assinaturas:**
-
-___________________________      ___________________________      ___________________________
-        Avaliador 1                       Avaliador 2                       Avaliador 3
+O documento aprovado está preservado sem alterações no repositório (`RFC docs/DocChain_RFC_1.2(aprovado).docx` e `.pdf`). A versão 1.3 não altera o problema, os objetivos nem a arquitetura aprovados: registra o que foi incorporado durante o desenvolvimento (feedback da validação extensionista, requisitos de qualidade e DevOps do PAC VIII e a funcionalidade entregue além do escopo), conforme o Histórico de Versões.
 
 ---
 
