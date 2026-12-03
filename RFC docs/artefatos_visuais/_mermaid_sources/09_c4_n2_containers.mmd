@@ -2,25 +2,38 @@
 flowchart TB
     Usuario(["fa:fa-user Usuário"]):::person
     Verificador(["fa:fa-user Verificador<br/>Público"]):::person
+    Integrado["Sistema Integrado<br/>(X-API-Key)"]:::external
 
-    subgraph DocChain["Sistema DocChain"]
+    subgraph VPS["Servidor de produção — VPS Hostinger (Docker Compose, imagens do GHCR)"]
         direction TB
-        Web["<b>docchain-web</b><br/><i>Next.js 14 + Tailwind + shadcn/ui</i><br/>SSR/CSR. Telas, dropzone,<br/>navegação, middleware de cookie."]:::container
-        API["<b>docchain-api</b><br/><i>NestJS 11 + TypeScript</i><br/>API REST. Auth (cookie httpOnly),<br/>upload, crypto, storage, blockchain."]:::container
-        DB[("<b>docchain-db</b><br/><i>PostgreSQL 16</i><br/>User, Document, AuditLog,<br/>VerificationAttempt")]:::database
-        Storage["<b>docchain-storage</b><br/><i>Volume Docker</i><br/>Arquivos AES-256-GCM<br/>em /uploads/{hash}.enc"]:::container
+        Caddy["<b>caddy</b><br/><i>Caddy 2.10</i><br/>Proxy reverso + HTTPS automático<br/>docchain.tech → web | /api → api<br/>/grafana → grafana"]:::infra
+        Web["<b>docchain-web</b><br/><i>Next.js 16 + React 19 + Tailwind 4</i><br/>SSR/CSR. Telas, dropzone, hash no<br/>navegador (/verify), proxy.ts de cookie."]:::container
+        API["<b>docchain-api</b><br/><i>NestJS 11 + TypeScript</i><br/>API REST. Auth (cookie httpOnly / API key),<br/>upload, crypto, storage, blockchain,<br/>compartilhamento, PDF, métricas."]:::container
+        DB[("<b>postgres</b><br/><i>PostgreSQL 16 (Prisma 6)</i><br/>User, Document, DocumentShare,<br/>ApiKey, AuditLog, VerificationAttempt")]:::database
+        Storage["<b>uploads</b><br/><i>Volume Docker</i><br/>Arquivos AES-256-GCM<br/>em /uploads/{hash}.enc"]:::container
+        Prom["<b>prometheus</b><br/><i>Prometheus 3.5</i><br/>Coleta /api/metrics"]:::infra
+        Graf["<b>grafana</b><br/><i>Grafana 12</i><br/>Dashboards e alertas<br/>(login obrigatório)"]:::infra
     end
 
     Sepolia["<b>Sepolia Testnet</b><br/><i>Ethereum</i><br/>DocumentRegistry.sol"]:::external
+    SMTP["<b>Servidor SMTP</b>"]:::external
 
-    Usuario -->|"Acessa via navegador<br/>[HTTPS]"| Web
-    Verificador -->|"Acessa /verify<br/>[HTTPS]"| Web
-    Web -->|"REST + cookie httpOnly<br/>(withCredentials)<br/>[HTTPS / JSON]"| API
-    API -->|"Consulta + persiste<br/>[TCP / 5432]"| DB
+    Usuario -->|"[HTTPS]"| Caddy
+    Verificador -->|"[HTTPS]"| Caddy
+    Integrado -->|"[HTTPS / JSON]"| Caddy
+    Caddy --> Web
+    Caddy -->|"/api/*"| API
+    Caddy -->|"/grafana"| Graf
+    Web -->|"REST + cookie httpOnly<br/>(withCredentials)"| API
+    API -->|"Prisma<br/>[TCP / 5432]"| DB
     API -->|"Lê/grava cifrado<br/>[Filesystem]"| Storage
-    API -->|"registerDocument,<br/>verifyDocument<br/>(Ethers.js v6)<br/>[JSON-RPC / HTTPS]"| Sepolia
+    API -->|"registerDocument,<br/>verifyDocument<br/>(ethers v6)<br/>[JSON-RPC / HTTPS]"| Sepolia
+    API -->|"Nodemailer<br/>[SMTP]"| SMTP
+    Prom -->|"scrape /metrics"| API
+    Graf -->|"PromQL"| Prom
 
     classDef person fill:#fdf6e3,stroke:#8a6d3b,stroke-width:2.5px,color:#0b1320
     classDef container fill:#cfe2f3,stroke:#1f3b73,stroke-width:2.5px,color:#0b1320
+    classDef infra fill:#ececec,stroke:#444,stroke-width:2.5px,color:#0b1320
     classDef database fill:#d9ead3,stroke:#2e6b3c,stroke-width:2.5px,color:#0b1320
     classDef external fill:#f4cccc,stroke:#a33,stroke-width:2.5px,color:#0b1320

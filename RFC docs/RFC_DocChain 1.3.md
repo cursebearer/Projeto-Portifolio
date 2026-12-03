@@ -286,9 +286,9 @@ O sistema possui três atores principais e os seguintes casos de uso:
 | UC16 | Gerenciar Chaves de API | Usuário Autenticado | Gera (exibida uma única vez), lista e revoga até 5 chaves de API para integrações |
 | UC17 | Integrar via API | Sistema Integrado | Software do usuário (ERP, script, site) envia e consulta documentos com o header `X-API-Key`, sem navegador |
 
-> **Nota (v1.3):** UC12 e UC13/UC14 foram incorporados ao escopo a partir do feedback da validação extensionista (NP1 do PAC VIII), com aprovação do orientador. UC15 materializa os direitos do titular previstos na seção 6.4. UC16/UC17 (chaves de API) foram implementados **além do escopo planejado** (vide seção 2.6), em 11/2026, para permitir integração com sistemas do usuário. O diagrama UML abaixo é o da versão 1.2 e representa os casos UC01–UC11.
+> **Nota (v1.3):** UC12 e UC13/UC14 foram incorporados ao escopo a partir do feedback da validação extensionista (NP1 do PAC VIII), com aprovação do orientador. UC15 materializa os direitos do titular previstos na seção 6.4. UC16/UC17 (chaves de API) foram implementados **além do escopo planejado** (vide seção 2.6), em 11/2026, para permitir integração com sistemas do usuário. O diagrama UML abaixo foi atualizado na v1.3 e representa os casos UC01–UC17.
 
-![Diagrama de Casos de Uso (UML) — atores, boundary DocChain e casos de uso da versão 1.2](<artefatos_visuais/1 - Diagrama de Casos de Uso (UML).png>)
+![Diagrama de Casos de Uso (UML) — atores, boundary DocChain e casos de uso UC01–UC17 (v1.3)](<artefatos_visuais/1 - Diagrama de Casos de Uso (UML).png>)
 
 ---
 
@@ -569,12 +569,12 @@ O DocChain possui as seguintes rotas:
 
 O DocChain organiza suas rotas em duas regiões claramente separadas — pública (sem autenticação) e protegida (requer cookie httpOnly de sessão válido) — com um ponto único de guarda (Next.js Middleware) que verifica a presença do cookie `access_token` antes de liberar qualquer rota protegida.
 
-- **Entrada:** todo acesso começa em `/login` ou em `/verify` (rota pública independente, acessível mesmo a partir de links externos sem sessão).
+- **Entrada:** o acesso começa na página inicial `/` *(v1.3)*, em `/login` ou em `/verify` (rota pública independente, acessível mesmo a partir de links externos sem sessão, inclusive `/verify/[hash]` pelo QR code do comprovante).
 - **Bloco público:** `/login`, `/register` e `/verify` — navegação livre, sem cookie.
 - **Bloco protegido:** `/dashboard`, `/upload` e `/documents/[id]` — requerem cookie válido; a hierarquia hub-and-spoke (`/dashboard` como hub) está representada no diagrama.
 - **Guarda:** o Next.js Middleware intercepta toda navegação em rota protegida; se o cookie `access_token` está ausente, redireciona para `/login` antes do render. A validação criptográfica do JWT permanece no backend — o middleware apenas checa presença. *(v1.3: no Next.js 16 o arquivo passou a se chamar `proxy.ts`; o comportamento é o mesmo.)*
 
-> Os diagramas de navegação abaixo são os da versão 1.2 e não incluem as rotas marcadas como *(v1.3)*.
+> Os diagramas de navegação abaixo foram atualizados na v1.3 e incluem as rotas `/`, `/verify/[hash]`, `/termos`, `/privacidade`, `/conta` e `/integracao`, com a guarda feita pelo `proxy.ts`.
 
 ![Estrutura de Navegação — sitemap com rotas públicas, protegidas e guarda de cookie](<artefatos_visuais/12. Estrutura de Navegação.png>)
 
@@ -748,7 +748,7 @@ Decomposição do sistema em unidades de execução independentes.
 | prometheus | docchain-api | HTTP (`/metrics`, rede interna) |
 | Browser | Caddy (produção) | HTTPS (443) |
 
-> Os diagramas C4 abaixo são os da versão 1.2. A versão atualizada da arquitetura, com Caddy, Prometheus e Grafana, está na Wiki do repositório (página Arquitetura).
+> Os diagramas C4 abaixo foram atualizados na v1.3: incluem o Sistema Integrado (chaves de API), o servidor SMTP do compartilhamento e, no nível 2, a infraestrutura de produção (Caddy, Prometheus e Grafana na VPS).
 
 ![Diagrama C4 Nível 2 — Containers do sistema DocChain](<artefatos_visuais/9. C4 — Nível 2 (Containers).png>)
 
@@ -905,9 +905,9 @@ Log de toda tentativa de verificação (pública via `/verify` ou privada via da
 - Um **Document** pode ter **muitos DocumentShares**; um **User** realiza **muitos DocumentShares** (1:N) *(v1.3)*
 - Um **User** possui **muitas ApiKeys** (1:N, cascade DELETE na exclusão da conta) *(v1.3)*
 
-> O DER abaixo é o da versão 1.2 (quatro tabelas). A entidade `DocumentShare` e o auto-relacionamento de versões foram adicionados pela migration `20260914042404_add_versioning_and_sharing`, e a entidade `ApiKey` pela migration `20261111175738_add_api_keys`.
+> O DER abaixo foi atualizado na v1.3 e reflete o `schema.prisma` entregue (seis tabelas). A entidade `DocumentShare` e o auto-relacionamento de versões foram adicionados pela migration `20260914042404_add_versioning_and_sharing`, e a entidade `ApiKey` pela migration `20261111175738_add_api_keys`.
 
-![Diagrama Entidade-Relacionamento — modelo de dados do DocChain (4 tabelas)](<artefatos_visuais/11. DER (Diagrama Entidade-Relacionamento).png>)
+![Diagrama Entidade-Relacionamento — modelo de dados do DocChain (6 tabelas)](<artefatos_visuais/11. DER (Diagrama Entidade-Relacionamento).png>)
 
 ---
 
@@ -1258,7 +1258,7 @@ Lista exclusivamente as fontes efetivamente utilizadas neste documento — norma
 
 ## Apêndice A — Artefatos Visuais
 
-Todos os diagramas referenciados ao longo desta RFC estão disponíveis em alta resolução na pasta `RFC docs/artefatos_visuais/` do repositório.
+Todos os diagramas referenciados ao longo desta RFC estão disponíveis em alta resolução na pasta `RFC docs/artefatos_visuais/` do repositório. Na v1.3 os diagramas foram regenerados a partir dos fontes Mermaid em `RFC docs/artefatos_visuais/_mermaid_sources/` para refletir o código entregue; os mockups de UI permanecem os da v1.2.
 
 **Engenharia de Requisitos / Comportamento / UX:**
 - `1 - Diagrama de Casos de Uso (UML).png`

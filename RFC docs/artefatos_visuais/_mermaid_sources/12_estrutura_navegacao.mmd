@@ -4,31 +4,42 @@ graph TB
 
     subgraph Pub["Rotas Públicas — sem autenticação"]
         direction LR
+        Home["/<br/><i>Página inicial</i>"]:::pub
         Login["/login<br/><i>Autenticar</i>"]:::pub
         Register["/register<br/><i>Criar conta</i>"]:::pub
-        VerifyPub["/verify<br/><i>Verificação pública<br/>de documento</i>"]:::pub
+        VerifyPub["/verify<br/><i>Verificação pública</i>"]:::pub
+        VerifyHash["/verify/[hash]<br/><i>Link do QR code</i>"]:::pub
+        Legal["/termos · /privacidade"]:::pub
     end
 
     subgraph Priv["Rotas Protegidas — cookie httpOnly válido"]
         direction TB
-        Dashboard["/dashboard<br/><i>Lista de documentos<br/>+ estatísticas</i>"]:::priv
-        Upload["/upload<br/><i>Novo registro<br/>on-chain</i>"]:::priv
-        DocDetail["/documents/[id]<br/><i>Detalhe + verificação<br/>+ download + excluir</i>"]:::priv
+        Dashboard["/dashboard<br/><i>Documentos + 4 cards<br/>de estatísticas</i>"]:::priv
+        Upload["/upload<br/><i>Novo registro on-chain</i>"]:::priv
+        DocDetail["/documents/[id]<br/><i>Detalhe, verificação, download,<br/>versões, compartilhar, excluir</i>"]:::priv
+        Conta["/conta<br/><i>Nome, exportar dados,<br/>excluir conta</i>"]:::priv
+        Integracao["/integracao<br/><i>Chaves de API</i>"]:::priv
     end
 
-    Entrada --> Login
-    Entrada --> VerifyPub
+    Entrada --> Home
+    Home --> Login
+    Home --> VerifyPub
+    Home --> Legal
+    VerifyPub --> VerifyHash
     Login <-->|"link 'Criar conta'"| Register
     Register -->|"auto-login (cookie)"| Dashboard
     Login -->|"Set-Cookie httpOnly"| Dashboard
     Dashboard --> Upload
     Dashboard --> DocDetail
-    Upload -->|"sucesso → ver no dashboard"| Dashboard
+    Dashboard --> Conta
+    Dashboard --> Integracao
+    Upload -->|"sucesso"| Dashboard
+    DocDetail -->|"nova versão"| Upload
     DocDetail -->|"DELETE → soft-delete"| Dashboard
     Dashboard -->|"logout (cookie Max-Age=0)"| Login
 
-    Guard{{"Next.js Middleware<br/>checa cookie access_token<br/>presente"}}:::guard
-    Guard -.->|"ausente → redirect"| Login
+    Guard{{"Next.js proxy.ts<br/>checa cookie access_token"}}:::guard
+    Guard -.->|"ausente → redirect /login"| Login
     Priv -.->|"cada navegação"| Guard
 
     classDef entry fill:#fdf6e3,stroke:#8a6d3b,stroke-width:2px,color:#0b1320

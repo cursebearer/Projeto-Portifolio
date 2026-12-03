@@ -12,28 +12,32 @@ flowchart TB
         F1 --> F2 --> F3 --> F4 --> F5
     end
 
-    Guard{"6. JwtAuthGuard — cookieExtractor valida cookie + JWT?"}:::decision
+    Guard{"6. JwtOrApiKeyGuard — cookie/JWT ou X-API-Key válido?"}:::decision
     Reject["401 Unauthorized<br/>redirect /login"]:::error
+    B7["7. CryptoService.hashFile<br/>SHA-256 do original"]:::step
+    Dup{"8. Hash já existe?<br/>(exceto FAILED do<br/>próprio usuário — RN07)"}:::decision
+    Conflict["409 Conflict<br/>'Hash já registrado'"]:::error
 
     subgraph Backend["BACKEND (docchain-api) — pipeline de processamento"]
         direction LR
-        B7["7. INSERT<br/>Document<br/>status=PENDING"]:::step
-        B8["8. CryptoService<br/>.hashFile<br/>SHA-256 do<br/>original"]:::step
+        B8["8b. INSERT/UPDATE<br/>Document<br/>status=PROCESSING"]:::step
         B9["9. CryptoService<br/>.encrypt<br/>AES-256-GCM<br/>(IV + authTag)"]:::step
         B10["10. StorageService<br/>.save<br/>/uploads/<br/>{hash}.enc"]:::step
         B11["11. BlockchainService<br/>.registerDocument<br/>tx Sepolia +<br/>1 confirmação"]:::step
-        B7 --> B8 --> B9 --> B10 --> B11
+        B8 --> B9 --> B10 --> B11
     end
 
     ChainOk{"Sucesso on-chain?"}:::decision
-    Update["12. UPDATE Document<br/>status=CONFIRMED<br/>+ txHash, blockNumber, iv, authTag"]:::step
-    Failed["UPDATE Document<br/>status=FAILED<br/>+ failureReason"]:::error
+    Update["12. UPDATE Document<br/>status=CONFIRMED<br/>+ txHash, blockNumber, walletAddress"]:::step
+    Failed["Rollback: remove .enc do disco<br/>UPDATE status=FAILED<br/>+ errorMessage"]:::error
     Done([Tela de sucesso — hash + link Etherscan]):::done
 
     Start --> Frontend
     Frontend --> Guard
     Guard -- "não" --> Reject
-    Guard -- "sim" --> Backend
+    Guard -- "sim" --> B7 --> Dup
+    Dup -- "sim" --> Conflict
+    Dup -- "não" --> Backend
     Backend --> ChainOk
     ChainOk -- "sim" --> Update --> Done
     ChainOk -- "não" --> Failed

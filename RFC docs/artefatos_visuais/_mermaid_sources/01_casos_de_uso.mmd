@@ -2,21 +2,28 @@
 graph LR
     Visitante((Visitante)):::actor
     Usuario((Usuário<br/>Autenticado)):::actor
+    Integrado((Sistema<br/>Integrado<br/>X-API-Key)):::actor
     Blockchain((Sistema<br/>Blockchain<br/>Sepolia)):::ext
 
     subgraph Sistema["Sistema DocChain"]
         direction TB
         UC01(["UC01 — Criar Conta"]):::uc
         UC02(["UC02 — Realizar Login"]):::uc
+        UC08(["UC08 — Verificar<br/>Documento Publicamente"]):::uc
         UC03(["UC03 — Fazer Upload<br/>de Documento"]):::uc
         UC04(["UC04 — Visualizar<br/>Dashboard"]):::uc
         UC05(["UC05 — Visualizar<br/>Detalhe do Documento"]):::uc
         UC06(["UC06 — Verificar<br/>Integridade (Privada)"]):::uc
         UC07(["UC07 — Baixar Documento<br/>Descriptografado"]):::uc
-        UC08(["UC08 — Verificar<br/>Documento Publicamente"]):::uc
+        UC11(["UC11 — Excluir<br/>Documento"]):::uc
+        UC12(["UC12 — Compartilhar<br/>Documento por E-mail"]):::uc
+        UC13(["UC13 — Registrar<br/>Nova Versão"]):::uc
+        UC14(["UC14 — Consultar<br/>Histórico de Versões"]):::uc
+        UC15(["UC15 — Gerenciar Conta<br/>e Dados Pessoais (LGPD)"]):::uc
+        UC16(["UC16 — Gerenciar<br/>Chaves de API"]):::uc
+        UC17(["UC17 — Integrar<br/>via API"]):::uc
         UC09(["UC09 — Registrar<br/>Hash on-chain"]):::ucsys
         UC10(["UC10 — Confirmar<br/>Registro on-chain"]):::ucsys
-        UC11(["UC11 — Excluir<br/>Documento"]):::uc
     end
 
     Visitante --- UC01
@@ -28,7 +35,15 @@ graph LR
     Usuario --- UC06
     Usuario --- UC07
     Usuario --- UC11
+    Usuario --- UC12
+    Usuario --- UC13
+    Usuario --- UC14
+    Usuario --- UC15
+    Usuario --- UC16
+    Integrado --- UC17
     UC03 -. include .-> UC09
+    UC13 -. include .-> UC09
+    UC17 -. include .-> UC03
     UC09 -. include .-> UC10
     UC09 --- Blockchain
     UC10 --- Blockchain

@@ -1,62 +1,90 @@
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#fff','primaryTextColor':'#0b1320','primaryBorderColor':'#1f3b73','lineColor':'#1f3b73','fontSize':'14px'}}}%%
 erDiagram
     USER ||--o{ DOCUMENT : "possui"
-    USER ||--o{ AUDIT_LOG : "gera"
-    USER ||--o{ VERIFICATION_ATTEMPT : "executa (privada)"
-    DOCUMENT ||--o{ VERIFICATION_ATTEMPT : "alvo de"
+    USER ||--o{ DOCUMENT_SHARE : "compartilha"
+    USER ||--o{ API_KEY : "gera"
+    USER |o--o{ AUDIT_LOG : "gera"
+    USER |o--o{ VERIFICATION_ATTEMPT : "executa (privada)"
+    DOCUMENT ||--o{ DOCUMENT_SHARE : "enviado em"
+    DOCUMENT |o--o{ VERIFICATION_ATTEMPT : "alvo de"
+    DOCUMENT |o--o{ DOCUMENT : "versão anterior de"
 
     USER {
         uuid id PK
         varchar email UK "NOT NULL"
-        varchar passwordHash "bcrypt cost 12"
-        varchar name "NOT NULL"
-        timestamp createdAt
-        timestamp updatedAt
+        varchar password_hash "bcrypt"
+        varchar name "NULLABLE"
+        timestamp created_at
+        timestamp updated_at
     }
 
     DOCUMENT {
         uuid id PK
-        uuid userId FK "INDEX"
-        varchar fileName
-        varchar mimeType
-        int size
+        uuid user_id FK "INDEX"
+        varchar file_name
+        varchar mime_type
+        int file_size
         varchar hash UK "SHA-256 64 hex, INDEX"
-        varchar storageRef
-        enum storageType "LOCAL|IPFS"
-        varchar encryptionIv "12 bytes hex"
-        varchar encryptionAuthTag "16 bytes hex"
-        enum status "PENDING|PROCESSING|CONFIRMED|FAILED"
+        varchar hash_algorithm "SHA-256"
+        enum storage_type "LOCAL|IPFS"
+        varchar storage_ref "NULLABLE"
+        varchar encryption_iv "NULLABLE"
+        varchar encryption_auth_tag "NULLABLE"
+        varchar tx_hash "NULLABLE"
         varchar network "sepolia"
-        varchar txHash "NULLABLE"
-        bigint blockNumber "NULLABLE"
-        varchar walletAddress "NULLABLE"
-        timestamp confirmedAt "NULLABLE"
-        text failureReason "NULLABLE"
-        timestamp deletedAt "NULLABLE (soft-delete, RF22)"
-        timestamp createdAt
-        timestamp updatedAt
+        varchar wallet_address "NULLABLE"
+        int block_number "NULLABLE"
+        enum status "PENDING|PROCESSING|CONFIRMED|FAILED"
+        text error_message "NULLABLE"
+        uuid previous_document_id FK "NULLABLE, versionamento"
+        timestamp uploaded_at
+        timestamp confirmed_at "NULLABLE"
+        timestamp updated_at
+        timestamp deleted_at "NULLABLE (soft-delete)"
+    }
+
+    DOCUMENT_SHARE {
+        uuid id PK
+        uuid document_id FK "INDEX"
+        uuid shared_by_user_id FK "INDEX"
+        varchar shared_with_email "INDEX"
+        varchar message "NULLABLE, max 500"
+        varchar comprovante_hash
+        int verification_count
+        timestamp sent_at "INDEX"
+    }
+
+    API_KEY {
+        uuid id PK
+        uuid user_id FK "INDEX, ON DELETE CASCADE"
+        varchar name "max 60"
+        varchar prefix "max 16"
+        varchar key_hash UK "só o hash"
+        timestamp last_used_at "NULLABLE"
+        timestamp created_at
+        timestamp revoked_at "NULLABLE"
     }
 
     AUDIT_LOG {
         uuid id PK
-        uuid userId FK "NULL p/ ações públicas"
-        enum action "LOGIN|LOGOUT|REGISTER|UPLOAD|DOWNLOAD|DELETE|VERIFY_PUBLIC|VERIFY_PRIVATE"
-        varchar resourceType "document|user"
-        uuid resourceId
-        varchar ipAddress
-        varchar userAgent
+        uuid user_id FK "NULLABLE, ON DELETE SET NULL"
+        enum action "LOGIN|LOGOUT|REGISTER|UPLOAD|DOWNLOAD|DELETE|VERIFY_*|SHARE|API_KEY_*"
+        varchar resource_type "NULLABLE"
+        varchar resource_id "NULLABLE"
+        varchar ip_address
+        varchar user_agent
         jsonb metadata
-        timestamp createdAt "INDEX"
+        timestamp created_at "INDEX"
     }
 
     VERIFICATION_ATTEMPT {
         uuid id PK
-        varchar hash "SHA-256, INDEX"
+        varchar hash "INDEX"
         boolean found "true se existe on-chain"
-        uuid documentId FK "NULLABLE"
-        uuid userId FK "NULL p/ pública"
+        uuid document_id FK "NULLABLE"
+        uuid user_id FK "NULLABLE p/ pública"
         enum source "PUBLIC|PRIVATE"
-        varchar ipAddress
-        varchar userAgent
-        timestamp createdAt "INDEX"
+        varchar ip_address
+        varchar user_agent
+        timestamp created_at "INDEX"
     }

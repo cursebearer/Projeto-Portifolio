@@ -1,24 +1,26 @@
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#fff','primaryTextColor':'#0b1320','primaryBorderColor':'#1f3b73','lineColor':'#1f3b73','fontSize':'15px'}}}%%
 flowchart TB
     Start([Visitante acessa /verify]):::start
+    QR([Acessa /verify/hash<br/>pelo QR code do comprovante]):::start
     Mode{Modo de entrada}:::decision
-    Upload["Upload de arquivo<br/>(frontend calcula SHA-256<br/>no navegador via WebCrypto)"]:::step
+    Upload["Upload de arquivo<br/>(frontend calcula SHA-256<br/>no navegador via Web Crypto;<br/>arquivo não sai da máquina)"]:::step
     Paste["Cola hash SHA-256<br/>(64 chars hex)"]:::step
-    ValidateFmt{"RF19 — formato válido?<br/>regex ^[a-fA-F0-9]{64}$"}:::decision
-    BadReq([400 Bad Request<br/>'Hash inválido']):::error
-    Call["GET /verify/public/{hash}"]:::step
+    ValidateFmt{"Formato válido?<br/>^[a-fA-F0-9]{64}$"}:::decision
+    BadReq([400 Bad Request<br/>'Hash inválido' — E07]):::error
+    Call["GET /api/verify/public/{hash}<br/>(throttle 30 req/min)"]:::step
     Chain["BlockchainService.verifyDocument(hash)<br/>eth_call à Sepolia<br/>(view, sem custo)"]:::step
-    Found{"Existe<br/>on-chain?"}:::decision
-    AuditOk["INSERT VerificationAttempt<br/>source=PUBLIC, found=true<br/>ipAddress, userAgent"]:::step
-    AuditFail["INSERT VerificationAttempt<br/>source=PUBLIC, found=false<br/>ipAddress, userAgent"]:::step
-    Auth([Card verde 'Autêntico'<br/>+ registeredAt, registeredBy,<br/>blockNumber, network]):::done
-    NotFound([Card cinza 'Não encontrado'<br/>'Documento não consta na blockchain']):::warn
+    Found{"exists?"}:::decision
+    AuditOk["INSERT VerificationAttempt<br/>source=PUBLIC, found=true"]:::step
+    AuditFail["INSERT VerificationAttempt<br/>source=PUBLIC, found=false"]:::step
+    Auth([Card verde 'Autêntico'<br/>data do registro, endereço<br/>que registrou e hash]):::done
+    NotFound([Card 'Não encontrado'<br/>'Documento não consta na blockchain']):::warn
 
     Start --> Mode
     Mode -- "arquivo" --> Upload
     Mode -- "hash" --> Paste
     Upload --> Call
     Paste --> ValidateFmt
+    QR --> ValidateFmt
     ValidateFmt -- "não" --> BadReq
     ValidateFmt -- "sim" --> Call
     Call --> Chain --> Found

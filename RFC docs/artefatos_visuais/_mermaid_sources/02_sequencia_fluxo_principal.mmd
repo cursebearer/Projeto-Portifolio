@@ -20,18 +20,24 @@ sequenceDiagram
     U->>W: Seleciona arquivo (max 50 MB)
     U->>W: Clica "Registrar na Blockchain"
     W->>A: POST /documents (multipart, cookie auto)
-    A->>A: JwtAuthGuard (cookieExtractor)
-    A->>DB: INSERT Document (status=PENDING)
+    A->>A: JwtOrApiKeyGuard (cookie ou X-API-Key)
     A->>CR: hashFile(buffer) → SHA-256
     CR-->>A: hash
+    A->>DB: SELECT Document WHERE hash
+    alt hash já registrado (exceto FAILED do próprio usuário)
+        A-->>W: 409 Conflict
+    end
+    A->>DB: INSERT Document (status=PROCESSING)
     A->>CR: encrypt(buffer) → AES-256-GCM
     CR-->>A: {ciphertext, iv, authTag}
-    A->>ST: save(ciphertext, hash) → /uploads/{hash}.enc
+    A->>ST: save(hash, ciphertext) → /uploads/{hash}.enc
     ST-->>A: storageRef
+    A->>DB: UPDATE Document (storageRef, iv, authTag)
     A->>BC: registerDocument(hash, storageRef)
     BC->>DR: tx (assinada pela wallet do servidor)
     DR-->>BC: txHash + receipt (1 confirmação)
-    BC-->>A: {txHash, blockNumber, walletAddress}
-    A->>DB: UPDATE Document (status=CONFIRMED, txHash, iv, authTag)
+    BC-->>A: {txHash, blockNumber}
+    A->>DB: UPDATE Document (status=CONFIRMED, txHash, blockNumber, walletAddress)
+    A->>DB: INSERT AuditLog (UPLOAD)
     A-->>W: 201 + DocumentDto
     W-->>U: Tela de sucesso (hash + link Etherscan)
