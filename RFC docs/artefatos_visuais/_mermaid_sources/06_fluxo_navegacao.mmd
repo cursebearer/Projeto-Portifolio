@@ -1,25 +1,35 @@
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#fff','primaryTextColor':'#0b1320','primaryBorderColor':'#1f3b73','lineColor':'#1f3b73','fontSize':'15px'}}}%%
 flowchart TB
     Start([Entrada]):::start
-    Verify["/verify<br/>(entrada independente,<br/>sem login)"]:::pub
+    Home["/ (página inicial)"]:::pub
+    Verify["/verify e /verify/[hash]<br/>(sem login)"]:::pub
     Login["/login"]:::pub
     Register["/register"]:::pub
     Dashboard["/dashboard"]:::priv
     Upload["/upload"]:::priv
     Detail["/documents/[id]"]:::priv
+    Share(["Modal compartilhar<br/>(e-mail + comprovante PDF)"]):::priv
+    Conta["/conta"]:::priv
+    Integracao["/integracao"]:::priv
     Logout(["Logout — cookie<br/>access_token apagado<br/>(Max-Age=0)"]):::terminal
 
-    Start --> Login
-    Start -.->|"link externo"| Verify
+    Start --> Home
+    Start -.->|"QR code / link externo"| Verify
+    Home -- "Entrar" --> Login
+    Home -- "Verificar documento" --> Verify
     Login -- "link 'Criar conta'" --> Register
-    Register -- "submit + auto-login<br/>(cookie httpOnly emitido)" --> Dashboard
-    Login -- "credenciais válidas<br/>(Set-Cookie httpOnly)" --> Dashboard
-    Dashboard -- "botão 'Novo Upload'" --> Upload
+    Register -- "submit + auto-login" --> Dashboard
+    Login -- "credenciais válidas" --> Dashboard
+    Dashboard -- "'Novo Upload'" --> Upload
     Upload -- "sucesso (201)" --> Dashboard
-    Upload -. "alternativo:<br/>após confirmação" .-> Detail
     Dashboard -- "clica num doc" --> Detail
-    Detail -- "voltar" --> Dashboard
-    Detail -- "DELETE soft (RF22-24)" --> Dashboard
+    Detail -- "'Nova versão'" --> Upload
+    Detail -- "'Compartilhar'" --> Share
+    Share -- "enviado" --> Detail
+    Detail -- "excluir (soft-delete)" --> Dashboard
+    Dashboard -- "menu" --> Conta
+    Dashboard -- "menu" --> Integracao
+    Conta -- "excluir conta" --> Logout
     Dashboard -- "POST /auth/logout" --> Logout
     Logout -. "redirect" .-> Login
 
