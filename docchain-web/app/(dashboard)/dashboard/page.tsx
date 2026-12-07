@@ -148,13 +148,13 @@ export default function DashboardPage() {
       </div>
 
       {isLoading ? (
-        <div className="rounded-md border border-border bg-card p-12 text-center text-sm text-muted-foreground">
+        <div className="rounded-xl border border-border bg-card p-12 text-center text-sm text-muted-foreground">
           Carregando documentos...
         </div>
       ) : (
         <>
           {total === 0 && !statusFilter ? (
-            <div className="rounded-md border border-border bg-card p-12 text-center">
+            <div className="rounded-xl border border-border bg-card p-12 text-center">
               <FileText className="mx-auto mb-3 h-12 w-12 text-muted-foreground opacity-40" />
               <p className="font-medium text-foreground">Você ainda não registrou nenhum documento</p>
               <p className="mt-1 text-sm text-muted-foreground">

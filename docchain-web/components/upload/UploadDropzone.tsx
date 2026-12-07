@@ -39,7 +39,7 @@ export function UploadDropzone({
 
   if (file) {
     return (
-      <div className="flex items-center gap-3.5 rounded-md border border-border bg-card p-4">
+      <div className="flex items-center gap-3.5 rounded-xl border border-border bg-card p-4">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/15">
           <FileText className="h-5 w-5 text-primary" />
         </div>
@@ -63,7 +63,7 @@ export function UploadDropzone({
     <div
       {...getRootProps()}
       className={cn(
-        'cursor-pointer rounded-md border-2 border-dashed border-border bg-card px-5 py-14 text-center transition-colors hover:border-primary',
+        'cursor-pointer rounded-xl border-2 border-dashed border-border bg-card px-5 py-14 text-center transition-colors hover:border-primary',
         isDragActive && 'border-primary bg-primary/5',
       )}
     >

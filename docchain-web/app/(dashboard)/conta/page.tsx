@@ -169,7 +169,7 @@ export default function AccountPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-5">
       <div>
-        <h1 className="text-2xl font-semibold text-foreground">Minha conta</h1>
+        <h1 className="text-2xl font-bold text-foreground">Minha conta</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Seus dados e seus direitos pela LGPD.{' '}
           <Link href="/privacidade" className="text-primary hover:underline">
@@ -193,7 +193,7 @@ export default function AccountPage() {
         </Button>
       </DetailCard>
 
-      <section className="rounded-md border border-destructive/40 bg-card p-6">
+      <section className="rounded-xl border border-destructive/40 bg-card p-6">
         <h2 className="mb-2 text-base font-semibold text-destructive">Excluir conta</h2>
         <p className="mb-4 text-sm text-muted-foreground">
           Remove sua conta, seus documentos e os arquivos armazenados.

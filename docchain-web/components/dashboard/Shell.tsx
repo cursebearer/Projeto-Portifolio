@@ -5,7 +5,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { CircleUser, KeyRound, LayoutDashboard, LogOut, Menu, ShieldCheck, Upload, X } from 'lucide-react';
-import { Logo as BrandLogo } from '@/components/brand/Logo';
 import { useAuthStore } from '@/store/auth.store';
 import { extractErrorMessage } from '@/lib/api';
 import { cn } from '@/lib/utils';
@@ -27,7 +26,12 @@ function initials(name: string | null, email: string): string {
 }
 
 function Logo() {
-  return <BrandLogo href="/dashboard" />;
+  return (
+    <Link href="/dashboard" className="flex items-center gap-2.5">
+      <ShieldCheck className="h-7 w-7 text-primary" />
+      <span className="text-lg font-bold tracking-tight text-primary">DocChain</span>
+    </Link>
+  );
 }
 
 function NavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
@@ -48,7 +52,7 @@ function NavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () 
             className={cn(
               'mb-1 flex items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-medium transition-colors',
               active
-                ? 'bg-accent font-semibold text-accent-foreground'
+                ? 'bg-accent text-primary'
                 : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
             )}
           >
@@ -100,7 +104,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             aria-label="Fechar menu"
-            className="absolute inset-0 bg-foreground/40"
+            className="absolute inset-0 bg-black/60"
             onClick={() => setMenuOpen(false)}
           />
           <aside className="absolute inset-y-0 left-0 flex w-64 flex-col border-r border-border bg-card px-4 py-6">

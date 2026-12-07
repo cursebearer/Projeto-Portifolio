@@ -5,7 +5,7 @@ import type { DocumentDto } from '@/types/document';
 
 export function DetailCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-md border border-border bg-card p-6">
+    <section className="rounded-xl border border-border bg-card p-6">
       <h2 className="mb-4 text-base font-semibold text-foreground">{title}</h2>
       {children}
     </section>
