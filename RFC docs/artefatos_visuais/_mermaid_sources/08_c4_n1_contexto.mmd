@@ -1,16 +1,23 @@
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#fff','primaryTextColor':'#0b1320','primaryBorderColor':'#1f3b73','lineColor':'#1f3b73','fontSize':'15px'}}}%%
 flowchart TB
-    Usuario(["fa:fa-user <b>Usuário</b><br/><i>Profissional autônomo, PME<br/>ou autenticado</i><br/>Registra e gerencia documentos"]):::person
+    Usuario(["fa:fa-user <b>Usuário</b><br/><i>Profissional autônomo ou PME</i><br/>Registra, versiona e<br/>compartilha documentos"]):::person
     Verificador(["fa:fa-user <b>Verificador Público</b><br/><i>Visitante anônimo</i><br/>Valida autenticidade<br/>de documento"]):::person
+    Integrado["<b>Sistema Integrado</b><br/><i>[Sistema Externo]</i><br/>ERP, script ou site do usuário.<br/>Usa chave de API."]:::external
 
-    DocChain["<b>DocChain</b><br/><i>[Sistema]</i><br/>Plataforma SaaS open-source de<br/>registro documental com prova on-chain"]:::system
+    DocChain["<b>DocChain</b><br/><i>[Sistema]</i><br/>Plataforma de registro documental<br/>com prova on-chain<br/>(docchain.tech)"]:::system
 
     Sepolia["<b>Ethereum Sepolia Testnet</b><br/><i>[Sistema Externo]</i><br/>Rede blockchain pública.<br/>Hospeda DocumentRegistry.sol."]:::external
     Etherscan["<b>Sepolia Etherscan</b><br/><i>[Sistema Externo]</i><br/>Explorador de transações.<br/>Verificação independente do txHash."]:::external
+    SMTP["<b>Servidor SMTP</b><br/><i>[Sistema Externo]</i><br/>Entrega e-mails de<br/>compartilhamento."]:::external
+    Destinatario(["fa:fa-user <b>Destinatário</b><br/><i>Terceiro sem conta</i><br/>Recebe arquivo +<br/>comprovante PDF"]):::person
 
-    Usuario -->|"Faz upload, gerencia e<br/>exclui documentos<br/>[HTTPS]"| DocChain
+    Usuario -->|"Faz upload, versiona, compartilha,<br/>gerencia conta e chaves<br/>[HTTPS]"| DocChain
     Verificador -->|"Verifica autenticidade<br/>pública<br/>[HTTPS]"| DocChain
+    Integrado -->|"Envia e consulta documentos<br/>header X-API-Key<br/>[HTTPS / JSON]"| DocChain
     DocChain -->|"Registra hash SHA-256 e<br/>consulta verifyDocument<br/>[JSON-RPC / HTTPS]"| Sepolia
+    DocChain -->|"Envia arquivo + comprovante<br/>[SMTP]"| SMTP
+    SMTP -->|"E-mail"| Destinatario
+    Destinatario -.->|"QR code → /verify/hash<br/>[HTTPS]"| DocChain
     Usuario -.->|"Consulta tx (deep-link)<br/>[HTTPS]"| Etherscan
     Verificador -.->|"Consulta tx (opcional)<br/>[HTTPS]"| Etherscan
 
