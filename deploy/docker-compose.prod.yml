@@ -33,6 +33,7 @@ services:
       PORT: 3000
       CORS_ORIGIN: https://${DOMAIN}
       VERIFY_PUBLIC_BASE_URL: https://${DOMAIN}/verify
+      APP_BASE_URL: https://${DOMAIN}
     command: sh -c "npx prisma migrate deploy && node dist/main"
     volumes:
       - uploads_data:/app/uploads

@@ -18,6 +18,8 @@ api.interceptors.response.use(
     const isPublicPage =
       window.location.pathname.startsWith('/login') ||
       window.location.pathname.startsWith('/register') ||
+      window.location.pathname.startsWith('/esqueci-senha') ||
+      window.location.pathname.startsWith('/redefinir-senha') ||
       window.location.pathname.startsWith('/verify');
 
     if (status === 401 && !isAuthEndpoint && !isPublicPage) {

@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { deleteMe, exportMe, updateMe } from '@/lib/account';
 import { extractErrorMessage } from '@/lib/api';
@@ -123,9 +124,8 @@ function DeleteAccountDialog() {
             <Label htmlFor="conta-senha" className="mb-1.5 block text-[13px]">
               Confirme sua senha
             </Label>
-            <Input
+            <PasswordInput
               id="conta-senha"
-              type="password"
               autoComplete="current-password"
               required
               value={password}

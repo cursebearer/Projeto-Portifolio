@@ -8,6 +8,7 @@ import { AxiosError } from 'axios';
 import { AuthCard } from '@/components/auth/AuthCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { extractErrorMessage } from '@/lib/api';
 import { useAuthStore } from '@/store/auth.store';
@@ -71,11 +72,15 @@ export default function LoginPage() {
             <Label htmlFor="password" className="text-[13px]">
               Senha
             </Label>
-            <span className="text-xs text-muted-foreground">Mínimo 8 caracteres</span>
+            <Link
+              href="/esqueci-senha"
+              className="text-xs font-medium text-primary hover:underline"
+            >
+              Esqueci minha senha
+            </Link>
           </div>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             placeholder="••••••••"
             autoComplete="current-password"
             minLength={8}

@@ -58,6 +58,7 @@ import { VerificationModule } from './verification/verification.module';
         VERIFY_PUBLIC_BASE_URL: Joi.string()
           .uri()
           .default('http://localhost:3001/verify'),
+        APP_BASE_URL: Joi.string().uri().default('http://localhost:3001'),
         METRICS_TOKEN: Joi.string().allow('').default(''),
       }),
     }),
