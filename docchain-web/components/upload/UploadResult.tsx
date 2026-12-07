@@ -9,7 +9,7 @@ import type { DocumentDto } from '@/types/document';
 
 export function UploadResult({ document, onReset }: { document: DocumentDto; onReset: () => void }) {
   return (
-    <div className="rounded-xl border border-success/40 bg-card p-6">
+    <div className="rounded-md border border-success/40 bg-card p-6">
       <div className="mb-4 flex items-center gap-2.5">
         <CheckCircle2 className="h-6 w-6 text-success" />
         <p className="text-base font-semibold text-success">Documento registrado na blockchain</p>

@@ -18,7 +18,7 @@ function stepStatusText(index: number, state: StepState, sendProgress: number): 
 
 export function UploadProgress({ states, sendProgress }: UploadProgressProps) {
   return (
-    <div className="rounded-xl border border-border bg-card p-6" aria-live="polite">
+    <div className="rounded-md border border-border bg-card p-6" aria-live="polite">
       <p className="mb-5 text-base font-semibold text-foreground">
         Processando registro on-chain
       </p>

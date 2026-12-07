@@ -2,13 +2,6 @@ import { cn } from '@/lib/utils';
 
 type Tone = 'default' | 'success' | 'warning' | 'danger';
 
-const TONE_BORDER: Record<Tone, string> = {
-  default: 'border-l-primary',
-  success: 'border-l-success',
-  warning: 'border-l-warning',
-  danger: 'border-l-destructive',
-};
-
 const TONE_VALUE: Record<Tone, string> = {
   default: 'text-foreground',
   success: 'text-success',
@@ -26,8 +19,7 @@ export function StatCard({ label, value, tone = 'default' }: StatCardProps) {
   return (
     <div
       className={cn(
-        'rounded-xl border border-border border-l-4 bg-card p-5',
-        TONE_BORDER[tone],
+        'rounded-md border border-border bg-card p-5',
       )}
     >
       <div className="mb-2 text-[13px] font-medium text-muted-foreground">
@@ -35,7 +27,7 @@ export function StatCard({ label, value, tone = 'default' }: StatCardProps) {
       </div>
       <div
         className={cn(
-          'text-[30px] font-bold tracking-tight',
+          'font-serif text-[34px] font-semibold leading-none tracking-tight',
           TONE_VALUE[tone],
         )}
       >

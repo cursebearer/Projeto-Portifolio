@@ -65,45 +65,45 @@
 
 @layer base {
   :root {
-    /* Tema dark único DocChain — traduzido de RFC docs/mockups/_shared.css */
-    --background: 213 35% 9%;         /* #0f1620 */
-    --foreground: 214 65% 95%;        /* #eaf0fa */
+    /* Tema "cartório moderno": papel, tinta e carimbo */
+    --background: 40 30% 97%;         /* #faf8f4 papel */
+    --foreground: 30 12% 9%;          /* #19160f tinta */
 
-    --card: 220 32% 15%;              /* #1a2333 */
-    --card-foreground: 214 65% 95%;
+    --card: 0 0% 100%;
+    --card-foreground: 30 12% 9%;
 
-    --popover: 220 32% 15%;
-    --popover-foreground: 214 65% 95%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 30 12% 9%;
 
-    --primary: 213 100% 74%;          /* #7eb6ff */
-    --primary-foreground: 213 42% 8%; /* #0b1320 */
+    --primary: 4 70% 36%;             /* #9c2219 carimbo */
+    --primary-foreground: 40 30% 98%;
 
-    --secondary: 219 32% 19%;         /* #212c3f (surface-2) */
-    --secondary-foreground: 214 65% 95%;
+    --secondary: 38 24% 92%;          /* #efebe3 */
+    --secondary-foreground: 30 12% 9%;
 
-    --muted: 219 32% 19%;
-    --muted-foreground: 214 18% 67%;  /* #9ba8bc */
+    --muted: 38 24% 92%;
+    --muted-foreground: 30 7% 37%;    /* #645e56 */
 
-    --accent: 219 32% 19%;
-    --accent-foreground: 213 100% 74%;
+    --accent: 8 60% 95%;              /* rosado bem claro */
+    --accent-foreground: 4 70% 32%;
 
-    --destructive: 0 100% 76%;        /* #ff8585 */
-    --destructive-foreground: 213 42% 8%;
+    --destructive: 2 68% 42%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 218 31% 25%;            /* #2c3a52 */
-    --input: 218 31% 25%;
-    --ring: 213 100% 74%;
+    --border: 36 18% 84%;             /* #ddd6ca */
+    --input: 36 14% 76%;
+    --ring: 4 70% 36%;
 
-    --success: 133 62% 65%;           /* #6fdc8c */
-    --success-foreground: 213 42% 8%;
+    --success: 142 42% 27%;           /* #286a3e */
+    --success-foreground: 0 0% 100%;
 
-    --warning: 38 100% 71%;           /* #ffc96b */
-    --warning-foreground: 213 42% 8%;
+    --warning: 30 88% 29%;            /* #8b4a09 */
+    --warning-foreground: 0 0% 100%;
 
-    --info: 213 100% 74%;
-    --info-foreground: 213 42% 8%;
+    --info: 212 52% 32%;
+    --info-foreground: 0 0% 100%;
 
-    --radius: 0.5rem;
+    --radius: 0.375rem;
   }
 
   * {
@@ -113,5 +113,16 @@
   html,
   body {
     @apply bg-background text-foreground;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif), Georgia, serif;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.18);
   }
 }

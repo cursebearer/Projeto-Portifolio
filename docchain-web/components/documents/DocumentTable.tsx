@@ -34,7 +34,7 @@ function formatRelative(date: string): string {
 export function DocumentTable({ documents }: { documents: DocumentDto[] }) {
   if (documents.length === 0) {
     return (
-      <div className="rounded-xl border border-border bg-card p-12 text-center">
+      <div className="rounded-md border border-border bg-card p-12 text-center">
         <FileText className="mx-auto mb-3 h-12 w-12 text-muted-foreground opacity-40" />
         <p className="text-sm text-muted-foreground">
           Nenhum documento encontrado com esses filtros.
@@ -44,7 +44,7 @@ export function DocumentTable({ documents }: { documents: DocumentDto[] }) {
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-border bg-card">
+    <div className="overflow-x-auto rounded-md border border-border bg-card">
       <Table>
         <TableHeader>
           <TableRow className="bg-secondary hover:bg-secondary">

@@ -6,7 +6,7 @@ export default function NotFound() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 text-center">
       <FileQuestion className="mb-4 h-14 w-14 text-muted-foreground opacity-50" />
-      <h1 className="text-2xl font-bold text-foreground">Página não encontrada</h1>
+      <h1 className="text-2xl font-semibold text-foreground">Página não encontrada</h1>
       <p className="mt-2 max-w-sm text-sm text-muted-foreground">
         O endereço acessado não existe ou foi removido.
       </p>

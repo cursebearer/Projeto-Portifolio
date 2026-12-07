@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { AxiosError } from 'axios';
-import { CheckCircle2, Hash, Loader2, Paperclip, XCircle } from 'lucide-react';
+import { Hash, Loader2, Paperclip, XCircle } from 'lucide-react';
+import { Seal } from '@/components/brand/Seal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -116,7 +117,7 @@ export function PublicVerify({ initialHash = '', showSignupCta = true }: PublicV
   };
 
   return (
-    <div className="rounded-xl border border-border bg-card p-7">
+    <div className="rounded-md border border-border bg-card p-7">
       <div role="tablist" className="mb-6 grid grid-cols-2 gap-1 rounded-lg bg-secondary p-1">
         {(
           [
@@ -190,9 +191,9 @@ export function PublicVerify({ initialHash = '', showSignupCta = true }: PublicV
       )}
 
       {outcome.kind === 'found' && (
-        <div role="status" className="mt-6 rounded-xl border border-success/40 bg-success/10 p-6 text-center">
-          <CheckCircle2 className="mx-auto h-10 w-10 text-success" />
-          <p className="mt-2 text-lg font-semibold text-success">Documento Autêntico</p>
+        <div role="status" className="mt-6 rounded-md border border-success/40 bg-success/5 p-6 text-center">
+          <Seal center="AUTÊNTICO" className="mx-auto h-28 w-28 rotate-[-8deg] text-success" />
+          <p className="mt-3 font-serif text-2xl font-semibold text-success">Documento Autêntico</p>
           <p className="text-sm text-muted-foreground">Este hash está registrado na blockchain Sepolia.</p>
           <ResultGrid hash={outcome.hash} result={outcome.result} />
           {showSignupCta && (
@@ -207,9 +208,9 @@ export function PublicVerify({ initialHash = '', showSignupCta = true }: PublicV
       )}
 
       {(outcome.kind === 'not-found' || outcome.kind === 'error') && (
-        <div role="alert" className="mt-6 rounded-xl border border-destructive/40 bg-destructive/10 p-6 text-center">
+        <div role="alert" className="mt-6 rounded-md border border-destructive/40 bg-destructive/10 p-6 text-center">
           <XCircle className="mx-auto h-10 w-10 text-destructive" />
-          <p className="mt-2 text-lg font-semibold text-destructive">
+          <p className="mt-2 font-serif text-2xl font-semibold text-destructive">
             {outcome.kind === 'not-found' ? 'Documento não encontrado' : 'Não foi possível verificar'}
           </p>
           <p className="text-sm text-muted-foreground">

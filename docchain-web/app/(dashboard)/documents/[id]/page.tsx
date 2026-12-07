@@ -98,7 +98,7 @@ export default function DocumentDetailPage() {
     return (
       <div className="mx-auto max-w-6xl">
         <BackLink />
-        <div className="rounded-xl border border-border bg-card p-12 text-center text-sm text-muted-foreground">
+        <div className="rounded-md border border-border bg-card p-12 text-center text-sm text-muted-foreground">
           Carregando documento...
         </div>
       </div>
@@ -109,7 +109,7 @@ export default function DocumentDetailPage() {
     return (
       <div className="mx-auto max-w-6xl">
         <BackLink />
-        <div className="rounded-xl border border-border bg-card p-12 text-center">
+        <div className="rounded-md border border-border bg-card p-12 text-center">
           <FileQuestion className="mx-auto mb-3 h-12 w-12 text-muted-foreground opacity-40" />
           <p className="text-sm text-muted-foreground">
             {state.kind === 'not-found' ? 'Documento não encontrado.' : state.message}
@@ -137,7 +137,7 @@ export default function DocumentDetailPage() {
     <div className="mx-auto max-w-6xl">
       <BackLink />
       <div className="mb-6 flex flex-wrap items-center gap-3">
-        <h1 className="min-w-0 break-all text-2xl font-bold text-foreground">{doc.fileName}</h1>
+        <h1 className="min-w-0 break-all text-2xl font-semibold text-foreground">{doc.fileName}</h1>
         <StatusBadge status={doc.status} />
       </div>
 

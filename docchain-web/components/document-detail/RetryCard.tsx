@@ -49,7 +49,7 @@ export function RetryCard({ document, onRetried }: RetryCardProps) {
   });
 
   return (
-    <section className="rounded-xl border border-warning/40 bg-card p-6">
+    <section className="rounded-md border border-warning/40 bg-card p-6">
       <h2 className="mb-2 flex items-center gap-2 text-base font-semibold text-foreground">
         <RotateCcw className="h-4 w-4 text-warning" />
         Tentar registrar novamente

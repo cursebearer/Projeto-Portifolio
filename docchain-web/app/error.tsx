@@ -8,7 +8,7 @@ export default function ErrorPage({ retry }: { error: Error & { digest?: string 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 text-center">
       <AlertTriangle className="mb-4 h-14 w-14 text-warning" />
-      <h1 className="text-2xl font-bold text-foreground">Algo deu errado</h1>
+      <h1 className="text-2xl font-semibold text-foreground">Algo deu errado</h1>
       <p className="mt-2 max-w-sm text-sm text-muted-foreground">
         Ocorreu um erro inesperado ao carregar esta página.
       </p>
