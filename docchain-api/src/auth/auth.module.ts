@@ -6,6 +6,7 @@ import { PassportModule } from '@nestjs/passport';
 import { AccountService } from './account.service';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { PasswordResetService } from './password-reset.service';
 import { SessionRenewalInterceptor } from './session-renewal.interceptor';
 import { JwtStrategy } from './strategies/jwt.strategy';
 
@@ -28,6 +29,7 @@ import { JwtStrategy } from './strategies/jwt.strategy';
   providers: [
     AuthService,
     AccountService,
+    PasswordResetService,
     JwtStrategy,
     { provide: APP_INTERCEPTOR, useClass: SessionRenewalInterceptor },
   ],

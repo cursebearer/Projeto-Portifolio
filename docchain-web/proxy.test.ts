@@ -20,6 +20,9 @@ describe('proxy', () => {
     expect(location('/login')).toBeNull();
     expect(location('/privacidade')).toBeNull();
     expect(location('/termos')).toBeNull();
+    expect(location('/esqueci-senha')).toBeNull();
+    expect(location('/redefinir-senha?token=abc')).toBeNull();
+    expect(location('/redefinir-senha', 'jwt')).toBeNull();
   });
 
   it('minha conta exige sessão', () => {

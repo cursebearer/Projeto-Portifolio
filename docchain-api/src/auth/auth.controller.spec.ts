@@ -6,6 +6,7 @@ import { AuditLogService } from '../audit/audit-log.service';
 import { AccountService } from './account.service';
 import { AuthController } from './auth.controller';
 import { AuthService, AuthenticatedUser } from './auth.service';
+import { PasswordResetService } from './password-reset.service';
 
 describe('AuthController', () => {
   let controller: AuthController;
@@ -20,6 +21,7 @@ describe('AuthController', () => {
     exportData: jest.Mock;
     deleteAccount: jest.Mock;
   };
+  let passwordReset: { requestReset: jest.Mock; resetPassword: jest.Mock };
 
   const user: AuthenticatedUser = {
     id: 'u1',
@@ -45,6 +47,10 @@ describe('AuthController', () => {
       exportData: jest.fn(),
       deleteAccount: jest.fn().mockResolvedValue(undefined),
     };
+    passwordReset = {
+      requestReset: jest.fn().mockResolvedValue(undefined),
+      resetPassword: jest.fn().mockResolvedValue(undefined),
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [AuthController],
@@ -53,6 +59,7 @@ describe('AuthController', () => {
         { provide: ConfigService, useValue: config },
         { provide: AuditLogService, useValue: audit },
         { provide: AccountService, useValue: account },
+        { provide: PasswordResetService, useValue: passwordReset },
       ],
     }).compile();
 
@@ -196,6 +203,29 @@ describe('AuthController', () => {
         controller.deleteMe(user, { password: 'x' }, res),
       ).rejects.toThrow('Senha incorreta.');
       expect(res.cookie).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('forgotPassword', () => {
+    it('delega ao serviço e devolve a mesma mensagem genérica', async () => {
+      const result = await controller.forgotPassword({ email: 'r@r.com' });
+
+      expect(passwordReset.requestReset).toHaveBeenCalledWith('r@r.com');
+      expect(result.message).toMatch(/Se houver uma conta/);
+    });
+  });
+
+  describe('resetPassword', () => {
+    it('repassa token e nova senha ao serviço', async () => {
+      await controller.resetPassword({
+        token: 't'.repeat(43),
+        password: 'novaSenha123',
+      });
+
+      expect(passwordReset.resetPassword).toHaveBeenCalledWith(
+        't'.repeat(43),
+        'novaSenha123',
+      );
     });
   });
 });

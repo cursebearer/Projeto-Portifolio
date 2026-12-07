@@ -14,3 +14,11 @@ export async function exportMe(): Promise<Blob> {
 export async function deleteMe(password: string): Promise<void> {
   await api.delete('/auth/me', { data: { password } });
 }
+
+export async function requestPasswordReset(email: string): Promise<void> {
+  await api.post('/auth/forgot-password', { email });
+}
+
+export async function resetPassword(token: string, password: string): Promise<void> {
+  await api.post('/auth/reset-password', { token, password });
+}

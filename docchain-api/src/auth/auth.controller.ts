@@ -19,10 +19,12 @@ import { AuditLogService } from '../audit/audit-log.service';
 import { AccountService } from './account.service';
 import type { AccountExport } from './account.service';
 import { AuthService } from './auth.service';
+import { PasswordResetService } from './password-reset.service';
 import type { AuthenticatedUser } from './auth.service';
 import { CurrentUser } from './decorators/current-user.decorator';
 import { DeleteAccountDto, UpdateMeDto } from './dto/account.dto';
 import { LoginDto } from './dto/login.dto';
+import { ForgotPasswordDto, ResetPasswordDto } from './dto/password-reset.dto';
 import { RegisterDto } from './dto/register.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { ACCESS_TOKEN_COOKIE, setAccessTokenCookie } from './session-cookie';
@@ -35,6 +37,7 @@ export class AuthController {
     private readonly config: ConfigService,
     private readonly audit: AuditLogService,
     private readonly account: AccountService,
+    private readonly passwordReset: PasswordResetService,
   ) {}
 
   @Post('register')
@@ -54,6 +57,27 @@ export class AuthController {
     const result = await this.authService.login(dto);
     this.setAccessTokenCookie(res, result.accessToken, result.expiresInSeconds);
     return { user: result.user };
+  }
+
+  // Resposta sempre igual (202), exista ou não a conta, para não revelar e-mails cadastrados.
+  @Post('forgot-password')
+  @Throttle({ default: { limit: 3, ttl: 60_000 } })
+  @HttpCode(HttpStatus.ACCEPTED)
+  async forgotPassword(
+    @Body() dto: ForgotPasswordDto,
+  ): Promise<{ message: string }> {
+    await this.passwordReset.requestReset(dto.email);
+    return {
+      message:
+        'Se houver uma conta com este e-mail, enviamos um link para redefinir a senha.',
+    };
+  }
+
+  @Post('reset-password')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async resetPassword(@Body() dto: ResetPasswordDto): Promise<void> {
+    await this.passwordReset.resetPassword(dto.token, dto.password);
   }
 
   @Post('logout')

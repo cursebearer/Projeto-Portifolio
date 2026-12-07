@@ -8,6 +8,7 @@ import { AxiosError } from 'axios';
 import { AuthCard } from '@/components/auth/AuthCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { extractErrorMessage } from '@/lib/api';
 import { useAuthStore } from '@/store/auth.store';
@@ -125,9 +126,8 @@ export default function RegisterPage() {
           <Label htmlFor="password" className="mb-1.5 block text-[13px]">
             Senha
           </Label>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             placeholder="Mínimo 8 caracteres"
             autoComplete="new-password"
             minLength={8}
@@ -170,9 +170,8 @@ export default function RegisterPage() {
           <Label htmlFor="password-confirm" className="mb-1.5 block text-[13px]">
             Confirmar senha
           </Label>
-          <Input
+          <PasswordInput
             id="password-confirm"
-            type="password"
             autoComplete="new-password"
             minLength={8}
             required

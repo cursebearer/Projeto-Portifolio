@@ -11,6 +11,8 @@ export function proxy(request: NextRequest) {
     pathname === '/' ||
     pathname === '/privacidade' ||
     pathname === '/termos' ||
+    pathname === '/esqueci-senha' ||
+    pathname === '/redefinir-senha' ||
     pathname.startsWith('/verify');
 
   if (!token && !isAuthPage && !isPublicPage) {
